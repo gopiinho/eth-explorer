@@ -14,12 +14,10 @@
   "homepage": "https://github.com/gopiinho/eth-explorer",
   "keywords": [
     "ethereum",
-    "blockchain", 
+    "blockchain",
     "phaser",
-    "phaser3",
     "next",
     "nextjs",
-    "vite",
     "typescript"
   ],
   "scripts": {
@@ -29,15 +27,15 @@
     "build-nolog": "next build"
   },
   "dependencies": {
-    "next": "15.3.1",
-    "phaser": "4.0.0",
-    "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "next": "^16.3.0",
+    "phaser": "^4.2.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "typescript": "^5"
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "typescript": "^7"
   }
 }

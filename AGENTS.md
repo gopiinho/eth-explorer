@@ -98,7 +98,7 @@ Fresh Phaser + Next.js template. Existing files:
 - `src/pages/_app.tsx`, `_document.tsx`, `index.tsx`
 - `src/styles/` — CSS
 
-Versions: Phaser 4, Next.js 15.3.1, TypeScript 5.
+Versions: Phaser 4.2.1, Next.js 16.3.0, TypeScript 7.
 
 Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, art assets.
 
@@ -106,10 +106,11 @@ Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, ar
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Launch dev web server (default port 8080) |
-| `npm run build` | Production build into `dist` |
-| `npm run dev-nolog` | Dev server without anonymous usage data |
-| `npm run build-nolog` | Production build without anonymous usage data |
+| `bun install` | Install project dependencies |
+| `bun run dev` | Launch dev web server (default port 8080) |
+| `bun run build` | Production build into `dist` |
+| `bun run dev-nolog` | Dev server without anonymous usage data |
+| `bun run build-nolog` | Production build without anonymous usage data |
 
 ## Build Conventions
 
@@ -122,11 +123,11 @@ Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, ar
 - Keep web app, game engine, and Web3 layer responsibilities clearly separated
 
 <!-- BEGIN:nextjs-agent-rules -->
- 
+
 # This is NOT the Next.js you know
- 
+
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
- 
+
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
- 
+
 <!-- END:nextjs-agent-rules -->
