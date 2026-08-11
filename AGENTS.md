@@ -111,6 +111,9 @@ Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, ar
 | `bun run build` | Production build into `dist` |
 | `bun run dev-nolog` | Dev server without anonymous usage data |
 | `bun run build-nolog` | Production build without anonymous usage data |
+| `bun run lint` | Biome lint + format check (no edits) |
+| `bun run lint:fix` | Biome check with safe fixes (format, organize imports) |
+| `bun run format` | Biome format all files |
 
 ## Build Conventions
 
@@ -118,6 +121,7 @@ Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, ar
 - Do not add code comments unless asked
 - Follow existing file structure and conventions in the repo
 - Before adding a library, verify it's already in `package.json`; install explicitly when needed
+- Run `bun run lint` and `bunx tsc --noEmit` after finishing work
 - No emojis in code or files unless requested
 - Game layer (Phaser) never touches wallet/chain code; Web3 lives in React/wagmi/viem
 - Keep web app, game engine, and Web3 layer responsibilities clearly separated

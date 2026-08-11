@@ -1,41 +1,45 @@
 {
-  "name": "eth-explorer",
-  "version": "0.1.0",
-  "description": "Explore Ethereum ecosystem in a cozy town.",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/gopiinho/eth-explorer.git"
-  },
-  "author": "Gopinho (https://x.com/gopiinho)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/gopiinho/eth-explorer/issues"
-  },
-  "homepage": "https://github.com/gopiinho/eth-explorer",
-  "keywords": [
-    "ethereum",
-    "blockchain",
-    "phaser",
-    "next",
-    "nextjs",
-    "typescript"
-  ],
-  "scripts": {
-    "dev": "node log.js dev & next dev -p 8080",
-    "build": "node log.js build & next build",
-    "dev-nolog": "next dev -p 8080",
-    "build-nolog": "next build"
-  },
-  "dependencies": {
-    "next": "^16.3.0",
-    "phaser": "^4.2.1",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
-  },
-  "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "typescript": "^7"
-  }
+    "name": "eth-explorer",
+    "version": "0.1.0",
+    "description": "Explore Ethereum ecosystem in a cozy town.",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/gopiinho/eth-explorer.git"
+    },
+    "author": "Gopinho (https://x.com/gopiinho)",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/gopiinho/eth-explorer/issues"
+    },
+    "homepage": "https://github.com/gopiinho/eth-explorer",
+    "keywords": [
+        "ethereum",
+        "blockchain",
+        "phaser",
+        "next",
+        "nextjs",
+        "typescript"
+    ],
+    "scripts": {
+        "dev": "node log.js dev & next dev -p 8080",
+        "build": "node log.js build & next build",
+        "dev-nolog": "next dev -p 8080",
+        "build-nolog": "next build",
+        "lint": "biome check .",
+        "lint:fix": "biome check --write .",
+        "format": "biome format --write ."
+    },
+    "dependencies": {
+        "next": "^16.3.0",
+        "phaser": "^4.2.1",
+        "react": "^19.2.8",
+        "react-dom": "^19.2.8"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.5.8",
+        "@types/node": "^20",
+        "@types/react": "^19.2.18",
+        "@types/react-dom": "^19.2.4",
+        "typescript": "^7"
+    }
 }
