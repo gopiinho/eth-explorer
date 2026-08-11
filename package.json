@@ -1,19 +1,20 @@
 {
-  "name": "template-nextjs",
-  "version": "1.2.0",
-  "description": "A Phaser 3 Next.js project template that demonstrates Next.js with React communication and uses Vite for bundling.",
+  "name": "eth-explorer",
+  "version": "0.1.0",
+  "description": "Explore Ethereum ecosystem in a cozy town.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/phaserjs/template-nextjs.git"
+    "url": "git+https://github.com/gopiinho/eth-explorer.git"
   },
-  "author": "Phaser Studio <support@phaser.io> (https://phaser.io/)",
+  "author": "Gopinho (https://x.com/gopiinho)",
   "license": "MIT",
-  "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
   "bugs": {
-    "url": "https://github.com/phaserjs/template-nextjs/issues"
+    "url": "https://github.com/gopiinho/eth-explorer/issues"
   },
-  "homepage": "https://github.com/phaserjs/template-nextjs#readme",
+  "homepage": "https://github.com/gopiinho/eth-explorer",
   "keywords": [
+    "ethereum",
+    "blockchain", 
     "phaser",
     "phaser3",
     "next",
