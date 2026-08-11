@@ -1,11 +1,11 @@
-import Head from "next/head";
-import { Inter } from "next/font/google";
-import styles from "@/styles/Home.module.css";
-import dynamic from "next/dynamic";
+import dynamic from 'next/dynamic';
+import { Inter } from 'next/font/google';
+import Head from 'next/head';
+import styles from '@/styles/Home.module.css';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
-const AppWithoutSSR = dynamic(() => import("@/App"), { ssr: false });
+const AppWithoutSSR = dynamic(() => import('@/App'), { ssr: false });
 
 export default function Home() {
     return (
