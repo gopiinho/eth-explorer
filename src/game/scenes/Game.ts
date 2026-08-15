@@ -7,10 +7,10 @@ export class Game extends Scene {
     }
 
     create() {
-        this.add.rectangle(512, 384, 1024, 768, 0x05010f);
+        const { width, height } = this.scale;
 
         this.add
-            .text(512, 340, 'ETHEREUM TOWN', {
+            .text(width / 2, height * 0.42, 'ETHEREUM TOWN', {
                 fontFamily: 'monospace',
                 fontSize: 48,
                 color: '#00fff9',
@@ -22,7 +22,7 @@ export class Game extends Scene {
             .setDepth(100);
 
         this.add
-            .text(512, 420, 'district under construction', {
+            .text(width / 2, height * 0.55, 'district under construction', {
                 fontFamily: 'monospace',
                 fontSize: 20,
                 color: '#ff2ec4',
@@ -32,7 +32,7 @@ export class Game extends Scene {
             .setDepth(100);
 
         this.add
-            .text(512, 700, 'connect your wallet to join the grid', {
+            .text(width / 2, height * 0.92, 'connect your wallet to join the grid', {
                 fontFamily: 'monospace',
                 fontSize: 14,
                 color: '#7dd3fc',

@@ -52,7 +52,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
         };
     }, [currentActiveScene, ref]);
 
-    return <div id="game-container"></div>;
+    return <div id="game-container" className="h-full w-full"></div>;
 });
 
 export default PhaserGame;
