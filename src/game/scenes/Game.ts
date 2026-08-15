@@ -6,24 +6,36 @@ export class Game extends Scene {
         super('Game');
     }
 
-    preload() {
-        this.load.setPath('assets');
-
-        this.load.image('star', 'star.png');
-        this.load.image('background', 'bg.png');
-        this.load.image('logo', 'logo.png');
-    }
-
     create() {
-        this.add.image(512, 384, 'background');
-        this.add.image(512, 350, 'logo').setDepth(100);
+        this.add.rectangle(512, 384, 1024, 768, 0x05010f);
+
         this.add
-            .text(512, 490, 'Make something fun!\nand share it with us:\nsupport@phaser.io', {
-                fontFamily: 'Arial Black',
-                fontSize: 38,
-                color: '#ffffff',
-                stroke: '#000000',
-                strokeThickness: 8,
+            .text(512, 340, 'ETHEREUM TOWN', {
+                fontFamily: 'monospace',
+                fontSize: 48,
+                color: '#00fff9',
+                stroke: '#ff2ec4',
+                strokeThickness: 4,
+                align: 'center',
+            })
+            .setOrigin(0.5)
+            .setDepth(100);
+
+        this.add
+            .text(512, 420, 'district under construction', {
+                fontFamily: 'monospace',
+                fontSize: 20,
+                color: '#ff2ec4',
+                align: 'center',
+            })
+            .setOrigin(0.5)
+            .setDepth(100);
+
+        this.add
+            .text(512, 700, 'connect your wallet to join the grid', {
+                fontFamily: 'monospace',
+                fontSize: 14,
+                color: '#7dd3fc',
                 align: 'center',
             })
             .setOrigin(0.5)

@@ -1,10 +1,10 @@
 # Ethereum Town
 
-A browser-based 2D pixel-art life simulation game inspired by Stardew Valley, built around the Ethereum ecosystem. The player enters a small explorable town, connects their Ethereum wallet, and interacts with buildings, characters, and locations that represent real Web3 protocols and concepts. The goal: make blockchain interactions feel like natural activities inside a game world, not a DeFi dashboard.
+A browser-based 2D pixel-art cyberpunk life simulation game built around the Ethereum ecosystem. The player enters a small explorable neon district, connects their Ethereum wallet, and interacts with buildings, characters, and locations that represent real Web3 protocols and concepts. The goal: make blockchain interactions feel like natural activities inside a game world, not a DeFi dashboard.
 
 ## Project Overview
 
-The player walks into a small, polished pixel-art town. Different buildings represent real protocols:
+The player walks into a small, polished neon-soaked cyberpunk district. Different buildings represent real protocols:
 
 - **Aave Bank** — lending/supply/withdraw positions
 - **Uniswap Exchange** — token swaps
@@ -72,7 +72,7 @@ Landing page should feel like an indie game's website — title, description, at
 
 ## Visual Direction
 
-Polished 2D pixel-art aesthetic inspired by classic farming/life-simulation games. Prioritize: strong environmental design, interesting buildings, character animations, atmospheric lighting, consistent pixel-art style, good UI/UX, smooth movement, coherent color palette, visual feedback for interactions. All game-specific artwork and assets are custom project assets.
+Polished 2D pixel-art aesthetic inspired by classic cyberpunk titles (Deus Ex, Shadowrun, Snatcher) and synthwave art. Prioritize: strong environmental design, interesting buildings, character animations, atmospheric lighting, consistent pixel-art style, good UI/UX, smooth movement, coherent color palette (deep blacks, neon cyan, magenta), visual feedback for interactions. All game-specific artwork and assets are custom project assets.
 
 ## Initial Vertical Slice (First Milestone)
 
@@ -84,23 +84,26 @@ Goal: a small, polished, end-to-end experience. Not quantity.
 
 ## Future Expansion (Design for, don't implement)
 
-Player-owned houses, farming, inventory, shops, NPC relationships, quests, NFT items/furniture, player marketplace, ENS identity, on-chain achievements, reputation, staking, DAO governance, more protocols, L2 districts, multiplayer, town-wide events. Establish a strong foundation without prematurely implementing these.
+Player-owned houses, hacking, inventory, shops, NPC relationships, quests, NFT items/furniture, player marketplace, ENS identity, on-chain achievements, reputation, staking, DAO governance, more protocols, L2 districts, multiplayer, town-wide events. Establish a strong foundation without prematurely implementing these.
 
 ## Current Project State
 
-Fresh Phaser + Next.js template. Existing files:
+Menu + game split on one deployment. Existing files:
 
-- `src/App.tsx` — React root
+- `src/pages/index.tsx` — main menu page (menu screen, no Phaser)
+- `src/pages/play.tsx` — game page (full-screen Phaser + HUD overlay)
+- `src/components/MenuScreen.tsx` — cyberpunk menu screen
+- `src/components/GameHud.tsx` — in-game HUD (wallet chip, network, menu link)
 - `src/PhaserGame.tsx` — React ↔ Phaser bridge component
 - `src/game/main.ts` — Phaser game bootstrap
 - `src/game/EventBus.ts` — React ↔ Phaser event bridge
 - `src/game/scenes/Game.ts` — default scene (placeholder content)
-- `src/pages/_app.tsx`, `_document.tsx`, `index.tsx`
-- `src/styles/` — CSS
+- `src/pages/_app.tsx`, `_document.tsx`
+- `src/styles/` — CSS (Tailwind v4)
 
 Versions: Phaser 4.2.1, Next.js 16.3.0, TypeScript 7.
 
-Not yet set up: wagmi, viem, Tailwind CSS, wallet connection, game world/map, art assets.
+Not yet set up: wagmi, viem, wallet connection, game world/map, art assets.
 
 ## Commands
 
