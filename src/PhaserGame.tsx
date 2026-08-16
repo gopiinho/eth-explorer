@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import { EventBus } from './game/core/EventBus';
 import StartGame from './game/core/Game';
