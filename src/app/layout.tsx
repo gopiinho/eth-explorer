@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@/styles/globals.css';
+import { Web3Providers } from '@/web3/Web3Providers';
 
 export const metadata: Metadata = {
     title: 'Ethereum Town',
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en">
-            <body>{children}</body>
+            <Web3Providers>
+                <body suppressHydrationWarning>{children}</body>
+            </Web3Providers>
         </html>
     );
 }

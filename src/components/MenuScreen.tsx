@@ -162,24 +162,24 @@ function MenuScreen() {
             <section className="relative z-10 flex flex-col items-center gap-6 px-4">
                 <div className="flex flex-col items-center gap-2 text-center">
                     <span className="font-mono text-sm tracking-[0.4em] text-fuchsia-300 uppercase [text-shadow:0_0_8px_#ff2ec4]">
-                        a neon district on the ethereum grid
+                        A neon district on the ethereum grid
                     </span>
                     <h1 className="font-mono text-6xl font-bold tracking-widest text-cyan-300 uppercase [text-shadow:0_0_12px_#00fff9,0_0_40px_#00fff9,4px_4px_0_#ff2ec4] sm:text-7xl">
                         Ethereum Town
                     </h1>
                 </div>
-                <Link
-                    href="/play"
-                    className="border-2 border-cyan-300 bg-cyan-400/10 px-12 py-4 font-mono text-2xl font-bold tracking-widest text-cyan-200 uppercase shadow-[0_0_16px_rgba(0,255,249,0.5),inset_0_0_12px_rgba(0,255,249,0.2)] transition-all hover:bg-cyan-400/20 hover:shadow-[0_0_28px_rgba(0,255,249,0.9),inset_0_0_16px_rgba(0,255,249,0.3)] active:translate-y-[2px]"
-                >
-                    Play
-                </Link>
                 <button
                     type="button"
                     className="border-2 border-fuchsia-400/70 bg-black/40 px-8 py-3 font-mono text-sm tracking-widest text-fuchsia-200 uppercase shadow-[0_0_12px_rgba(255,46,196,0.3)] transition-all hover:border-fuchsia-300 hover:bg-fuchsia-500/10 hover:shadow-[0_0_20px_rgba(255,46,196,0.7)] active:translate-y-[2px]"
                 >
                     Connect Wallet
                 </button>
+                <Link
+                    href="/play"
+                    className="border-2 border-cyan-300 bg-cyan-400/10 px-12 py-4 font-mono text-2xl font-bold tracking-widest text-cyan-200 uppercase shadow-[0_0_16px_rgba(0,255,249,0.5),inset_0_0_12px_rgba(0,255,249,0.2)] transition-all hover:bg-cyan-400/20 hover:shadow-[0_0_28px_rgba(0,255,249,0.9),inset_0_0_16px_rgba(0,255,249,0.3)] active:translate-y-[2px]"
+                >
+                    Play
+                </Link>
                 <p className="max-w-md text-center font-mono text-xs leading-relaxed text-white/45">
                     hack, trade, and build on the neon streets. connect your wallet to unlock the district&apos;s
                     on-chain life.
