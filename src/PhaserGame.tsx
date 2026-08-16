@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
-import { EventBus } from './game/EventBus';
-import StartGame from './game/main';
+import { EventBus } from './game/core/EventBus';
+import StartGame from './game/core/Game';
 
 export interface IRefPhaserGame {
     game: Phaser.Game | null;

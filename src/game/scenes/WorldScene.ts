@@ -1,0 +1,154 @@
+import { Input, Scene } from 'phaser';
+import { EventBus } from '../core/EventBus';
+import { getSystems } from '../core/Game';
+import { STREET_LINES } from '../data/npcs';
+import { NPC } from '../entities/NPC';
+import { Player, type PlayerInput } from '../entities/Player';
+import { Vehicle } from '../entities/Vehicle';
+import { BuildingManager, leavePosition } from '../world/BuildingManager';
+import { DistrictManager } from '../world/DistrictManager';
+import { MapManager } from '../world/MapManager';
+import type { TownBuilding } from '../world/TownGenerator';
+
+export class WorldScene extends Scene {
+    private district!: DistrictManager;
+    private map!: MapManager;
+    private buildings!: BuildingManager;
+    private player!: Player;
+    private npcs: NPC[] = [];
+    private vehicles: Vehicle[] = [];
+    private solids: Phaser.GameObjects.Rectangle[] = [];
+    private keys!: Record<string, Input.Keyboard.Key>;
+    private currentDistrict = '';
+
+    constructor() {
+        super('World');
+    }
+
+    create() {
+        const systems = getSystems();
+        this.npcs = [];
+        this.vehicles = [];
+        this.solids = [];
+        this.district = new DistrictManager(systems.state.seed);
+        const town = this.district.town;
+
+        this.map = new MapManager(this, town);
+        this.buildings = new BuildingManager(this, town, {
+            onEnter: (building) => this.enterBuilding(building),
+        });
+        this.solids.push(...this.map.walls, ...this.buildings.solidBodies);
+
+        for (const spot of town.vehicleSpots) {
+            this.vehicles.push(new Vehicle(this, spot));
+        }
+
+        const npcSolids = this.npcs.map((npc) => npc.sprite);
+        for (const spawn of town.npcSpawns) {
+            const npc = new NPC(this, spawn.x, spawn.y, {
+                lines: STREET_LINES[this.npcs.length % STREET_LINES.length],
+                worldWidth: town.worldWidth,
+                worldHeight: town.worldHeight,
+            });
+            this.npcs.push(npc);
+            npcSolids.push(npc.sprite);
+        }
+
+        for (let i = 0; i < this.npcs.length; i++) {
+            const npc = this.npcs[i];
+            systems.interaction.register({
+                id: `npc-${i}`,
+                kind: 'npc',
+                label: 'TALK',
+                pos: npc.pos,
+                onInteract: () => systems.interaction.showDialogue(npc.lines, npc.pos),
+            });
+        }
+
+        const spawnX = systems.state.spawnX ?? town.playerSpawn.x;
+        const spawnY = systems.state.spawnY ?? town.playerSpawn.y;
+        this.player = new Player(this, spawnX, spawnY);
+        systems.state.spawnX = this.player.x;
+        systems.state.spawnY = this.player.y;
+
+        const physics = this.physics;
+        physics.world.setBounds(0, 0, town.worldWidth, town.worldHeight);
+        physics.add.collider(this.player.sprite, this.solids);
+        physics.add.collider(this.player.sprite, npcSolids);
+        physics.add.collider(npcSolids, npcSolids);
+        physics.add.collider(npcSolids, this.solids);
+
+        this.cameras.main.setBounds(0, 0, town.worldWidth, town.worldHeight);
+        this.cameras.main.startFollow(this.player.sprite, true, 0.12, 0.12);
+        this.cameras.main.setDeadzone(140, 100);
+
+        this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<
+            string,
+            Input.Keyboard.Key
+        >;
+
+        EventBus.on('lightning', this.onLightning, this);
+        this.events.once('shutdown', this.onSceneShutdown, this);
+
+        this.currentDistrict = '';
+        EventBus.emit('district-changed', {
+            district: this.district.labelFor(this.district.getDistrictOf(this.player.x, this.player.y)),
+        });
+
+        EventBus.emit('current-scene-ready', this);
+    }
+
+    update(_time: number, _delta: number) {
+        const systems = getSystems();
+        const input = this.readInput();
+        this.player.update(input);
+        for (const npc of this.npcs) {
+            npc.update(systems.state.secondsOfDay, systems.state.weather);
+        }
+        systems.interaction.update(this.player.x, this.player.y, input.interact);
+        this.updateDistrict();
+    }
+
+    private onSceneShutdown() {
+        EventBus.off('lightning', this.onLightning, this);
+        getSystems().interaction.clear();
+    }
+
+    private readInput(): PlayerInput & { interact: boolean } {
+        const keys = this.keys;
+        let dx = 0;
+        let dy = 0;
+        if (keys.A.isDown || keys.LEFT.isDown) dx -= 1;
+        if (keys.D.isDown || keys.RIGHT.isDown) dx += 1;
+        if (keys.W.isDown || keys.UP.isDown) dy -= 1;
+        if (keys.S.isDown || keys.DOWN.isDown) dy += 1;
+        const interact = Input.Keyboard.JustDown(this.keys.E) || Input.Keyboard.JustDown(this.keys.SPACE);
+        return { dx, dy, interact };
+    }
+
+    private updateDistrict() {
+        const district = this.district.getDistrictOf(this.player.x, this.player.y);
+        if (district !== this.currentDistrict) {
+            this.currentDistrict = district;
+            EventBus.emit('district-changed', { district: this.district.labelFor(district) });
+        }
+    }
+
+    private enterBuilding(building: TownBuilding) {
+        if (!building.door) {
+            return;
+        }
+        const systems = getSystems();
+        const pos = leavePosition(building.door, 70);
+        systems.state.spawnX = pos.x;
+        systems.state.spawnY = pos.y;
+        this.scene.start('Interior', {
+            buildingId: building.interiorId ?? 'unknown',
+            buildingName: building.label ?? 'BUILDING',
+        });
+    }
+
+    private onLightning() {
+        this.cameras.main.shake(80, 0.002);
+    }
+}
