@@ -1,9 +1,8 @@
 import { EventBus } from '../core/EventBus';
 import type { GameState } from '../core/GameState';
 
-const DAY_SECONDS = 24 * 3600;
-const NIGHT_START = 23 * 3600;
-const NIGHT_END = 7 * 3600;
+const MORNING = 7 * 3600;
+const EVENING = 21 * 3600;
 const TICK_INTERVAL = 1;
 
 export class TimeSystem {
@@ -16,8 +15,8 @@ export class TimeSystem {
 
     update(deltaSeconds: number) {
         this.state.secondsOfDay += deltaSeconds * 60;
-        if (this.state.secondsOfDay >= DAY_SECONDS) {
-            this.state.secondsOfDay -= DAY_SECONDS;
+        if (this.state.secondsOfDay >= EVENING) {
+            this.state.secondsOfDay = MORNING;
             this.state.day += 1;
         }
         this.tickAccumulator += deltaSeconds;
@@ -29,9 +28,5 @@ export class TimeSystem {
                 minutes: this.state.minutesOfDay(),
             });
         }
-    }
-
-    isNight(): boolean {
-        return this.state.secondsOfDay >= NIGHT_START || this.state.secondsOfDay < NIGHT_END;
     }
 }

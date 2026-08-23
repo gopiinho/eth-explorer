@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import GameHud from '@/components/GameHud';
 
 const PhaserGame = dynamic(() => import('@/PhaserGame'), { ssr: false });
+const GameHud = dynamic(() => import('@/components/GameHud'), { ssr: false });
 
 export default function Play() {
     return (

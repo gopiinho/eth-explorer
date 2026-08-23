@@ -1,5 +1,3 @@
-export type WeatherType = 'clear' | 'rain' | 'fog';
-
 export interface SaveData {
     version: 2;
     seed: number;
@@ -8,7 +6,6 @@ export interface SaveData {
     day: number;
     secondsOfDay: number;
     tokens: number;
-    weather: WeatherType;
 }
 
 export class GameState {
@@ -17,8 +14,7 @@ export class GameState {
     spawnY: number | null = null;
     day = 1;
     secondsOfDay = 9 * 3600;
-    weather: WeatherType = 'clear';
-    tokens = 0.42;
+    tokens = Number.NaN;
 
     constructor(seed: number) {
         this.seed = seed;
@@ -41,7 +37,6 @@ export class GameState {
             day: this.day,
             secondsOfDay: this.secondsOfDay,
             tokens: this.tokens,
-            weather: this.weather,
         };
     }
 
@@ -52,6 +47,5 @@ export class GameState {
         this.day = data.day;
         this.secondsOfDay = data.secondsOfDay;
         this.tokens = data.tokens;
-        this.weather = data.weather;
     }
 }

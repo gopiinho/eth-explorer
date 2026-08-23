@@ -1,21 +1,20 @@
-import { Input, Scene } from 'phaser';
+import { Actions, Input, Scene } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
+import type { AaveRate, LidoRate } from '../core/web3';
 import { INTERIOR_NPCS } from '../data/npcs';
 import { NPC } from '../entities/NPC';
 import { Player, type PlayerInput } from '../entities/Player';
+import { PALETTE } from '../visual/palette';
+import { TEX } from '../visual/TextureFactory';
 
 const ROOM_WIDTH = 760;
 const ROOM_HEIGHT = 520;
 const WALL_SIZE = 20;
 
-const COLORS = {
-    floor: 0x1a1a26,
-    wall: 0x3f3f46,
-    door: 0x1e1e2b,
-    label: '#cbd5e1',
-    furniture: 0x2f2f3f,
-    sign: '#94a3b8',
+const STAFF_TEXTURES: Record<string, string> = {
+    bank: TEX.npcB,
+    exchange: TEX.npcA,
 };
 
 interface InteriorData {
@@ -45,7 +44,7 @@ const FURNITURE: Record<string, { defs: FurnitureDef[]; sign: string }> = {
             { x: ROOM_WIDTH / 2 - 140, y: 300, w: 80, h: 80 },
             { x: ROOM_WIDTH / 2 + 140, y: 300, w: 80, h: 80 },
         ],
-        sign: 'POOLS: DRY',
+        sign: 'STAKING VAULT: ACTIVE',
     },
     home: {
         defs: [
@@ -69,7 +68,7 @@ export class InteriorScene extends Scene {
     private player!: Player;
     private npc: NPC | null = null;
     private keys!: Record<string, Input.Keyboard.Key>;
-    private solids: Phaser.GameObjects.Rectangle[] = [];
+    private solids: Phaser.GameObjects.GameObject[] = [];
 
     constructor() {
         super('Interior');
@@ -87,15 +86,15 @@ export class InteriorScene extends Scene {
         this.npc = null;
         physics.world.setBounds(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 
-        this.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT / 2, ROOM_WIDTH, ROOM_HEIGHT, COLORS.floor).setDepth(-10);
+        this.add.tileSprite(ROOM_WIDTH / 2, ROOM_HEIGHT / 2, ROOM_WIDTH, ROOM_HEIGHT, TEX.floor).setDepth(-10);
         this.add
             .text(ROOM_WIDTH / 2, 60, this.buildingName, {
                 fontFamily: 'monospace',
-                fontSize: '26px',
-                color: COLORS.label,
+                fontSize: '22px',
+                color: PALETTE.textBright,
             })
             .setOrigin(0.5)
-            .setDepth(10);
+            .setDepth(3000);
 
         const gap = 80;
         this.solids.push(
@@ -112,7 +111,8 @@ export class InteriorScene extends Scene {
         );
 
         const exitDoor = this.add
-            .rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - WALL_SIZE / 2, 56, WALL_SIZE + 6, COLORS.door)
+            .rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - WALL_SIZE / 2, 56, WALL_SIZE + 6, PALETTE.door)
+            .setStrokeStyle(2, PALETTE.doorEdge)
             .setDepth(5);
         this.tweens.add({ targets: exitDoor, alpha: 0.35, duration: 350, yoyo: true, repeat: -1 });
 
@@ -124,7 +124,7 @@ export class InteriorScene extends Scene {
             .text(ROOM_WIDTH / 2, 220, furniture.sign, {
                 fontFamily: 'monospace',
                 fontSize: '14px',
-                color: COLORS.sign,
+                color: PALETTE.textDim,
             })
             .setOrigin(0.5)
             .setDepth(5);
@@ -133,6 +133,7 @@ export class InteriorScene extends Scene {
         if (staff) {
             this.npc = new NPC(this, ROOM_WIDTH / 2, 260, {
                 lines: staff.lines,
+                texture: STAFF_TEXTURES[this.buildingId] ?? TEX.npcC,
                 isStatic: true,
                 worldWidth: ROOM_WIDTH,
                 worldHeight: ROOM_HEIGHT,
@@ -141,7 +142,7 @@ export class InteriorScene extends Scene {
                 .text(ROOM_WIDTH / 2, 300, 'STAFF', {
                     fontFamily: 'monospace',
                     fontSize: '12px',
-                    color: COLORS.label,
+                    color: PALETTE.textDim,
                 })
                 .setOrigin(0.5)
                 .setDepth(16);
@@ -151,7 +152,10 @@ export class InteriorScene extends Scene {
                 kind: 'npc',
                 label: 'TALK',
                 pos: npc.pos,
-                onInteract: () => systems.interaction.showDialogue(npc.lines, npc.pos),
+                onInteract: () => {
+                    systems.interaction.showDialogue(npc.lines, npc.pos);
+                    this.fireStaffProtocolRead();
+                },
             });
         }
 
@@ -171,17 +175,28 @@ export class InteriorScene extends Scene {
             physics.add.collider(this.player.sprite, this.npc.sprite);
         }
 
-        this.cameras.main.setBounds(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
-        this.cameras.main.startFollow(this.player.sprite, true, 0.12, 0.12);
+        const camera = this.cameras.main;
+        camera.setBounds(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
+        camera.setZoom(2);
+        camera.roundPixels = true;
+        camera.startFollow(this.player.sprite, true, 0.12, 0.12);
+        Actions.AddEffectBloom(camera, {
+            threshold: 0.55,
+            blurRadius: 3,
+            blurSteps: 3,
+            blurQuality: 0,
+            blendAmount: 0.55,
+        });
+        camera.filters.external.addVignette(0.5, 0.5, 0.85, 0.45);
 
-        this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<
-            string,
-            Input.Keyboard.Key
-        >;
+        const keyboard = this.input.keyboard;
+        this.keys = keyboard
+            ? (keyboard.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<string, Input.Keyboard.Key>)
+            : {};
 
-        EventBus.on('lightning', this.onLightning, this);
         this.events.once('shutdown', this.onSceneShutdown, this);
 
+        EventBus.emit('current-scene-ready', this);
         EventBus.emit('current-scene-ready', this);
     }
 
@@ -190,14 +205,28 @@ export class InteriorScene extends Scene {
         const input = this.readInput();
         this.player.update(input);
         if (this.npc) {
-            this.npc.update(systems.state.secondsOfDay, systems.state.weather);
+            this.npc.update();
         }
         systems.interaction.update(this.player.x, this.player.y, input.interact);
     }
 
     private onSceneShutdown() {
-        EventBus.off('lightning', this.onLightning, this);
         getSystems().interaction.clear();
+    }
+
+    private fireStaffProtocolRead() {
+        const systems = getSystems();
+        if (this.buildingId === 'bank') {
+            systems.protocol.request<AaveRate>('aave:read-rate', {}, { kind: 'read' }).then(
+                (rate) => EventBus.emit('world-notice', `AAVE RATE · SUPPLY ${rate.supplyApy.toFixed(2)}%`),
+                () => EventBus.emit('world-notice', 'AAVE RATE UNAVAILABLE'),
+            );
+        } else if (this.buildingId === 'exchange') {
+            systems.protocol.request<LidoRate>('lido:read-rate', {}, { kind: 'read' }).then(
+                (rate) => EventBus.emit('world-notice', `LIDO RATE · 1 stETH = ${rate.ethPerStEth.toFixed(4)} ETH`),
+                () => EventBus.emit('world-notice', 'LIDO RATE UNAVAILABLE'),
+            );
+        }
     }
 
     private readInput(): PlayerInput & { interact: boolean } {
@@ -212,19 +241,15 @@ export class InteriorScene extends Scene {
         return { dx, dy, interact };
     }
 
-    private makeWall(x: number, y: number, w: number, h: number): Phaser.GameObjects.Rectangle {
-        const rect = this.add.rectangle(x, y, w, h, COLORS.wall).setDepth(0);
-        this.physics.add.existing(rect, true);
-        return rect;
+    private makeWall(x: number, y: number, w: number, h: number): Phaser.GameObjects.TileSprite {
+        const tile = this.add.tileSprite(x, y, w, h, TEX.interiorWall).setDepth(0);
+        this.physics.add.existing(tile, true);
+        return tile;
     }
 
     private makeFurniture(x: number, y: number, w: number, h: number) {
-        const rect = this.add.rectangle(x, y, w, h, COLORS.furniture).setDepth(0);
-        this.physics.add.existing(rect, true);
-        this.solids.push(rect);
-    }
-
-    private onLightning() {
-        this.cameras.main.shake(80, 0.002);
+        const tile = this.add.tileSprite(x, y, w, h, TEX.furniture).setDepth(y + 8);
+        this.physics.add.existing(tile, true);
+        this.solids.push(tile);
     }
 }

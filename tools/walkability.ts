@@ -26,7 +26,8 @@ for (let seed = 1; seed <= 8; seed++) {
     const reachable = new Set<number>([start]);
     const queue = [start];
     while (queue.length > 0) {
-        const cell = queue.pop()!;
+        const cell = queue.pop();
+        if (cell === undefined) break;
         const gx = cell % cols;
         const gy = Math.floor(cell / cols);
         const neighbors = [cell - 1, cell + 1, cell - cols, cell + cols];

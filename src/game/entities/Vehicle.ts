@@ -1,4 +1,5 @@
-import type { GameObjects, Scene } from 'phaser';
+import type { Scene } from 'phaser';
+import { TEX } from '../visual/TextureFactory';
 
 export interface VehicleSpot {
     x: number;
@@ -7,17 +8,15 @@ export interface VehicleSpot {
     h: number;
 }
 
-const PARKED_COLORS = [0x334155, 0x475569, 0x1e3a5f];
+const VEHICLE_KEYS = [TEX.vehicleA, TEX.vehicleB, TEX.vehicleC];
 
 export class Vehicle {
-    readonly sprite: GameObjects.Rectangle;
+    readonly sprite: Phaser.GameObjects.Sprite;
 
     constructor(scene: Scene, spot: VehicleSpot) {
-        const color = PARKED_COLORS[Math.floor(Math.random() * PARKED_COLORS.length)];
-        this.sprite = scene.add
-            .rectangle(spot.x, spot.y, spot.w, spot.h, color)
-            .setStrokeStyle(2, 0x0f172a)
-            .setDepth(0);
+        const key = VEHICLE_KEYS[Math.floor(Math.random() * VEHICLE_KEYS.length)];
+        this.sprite = scene.add.sprite(spot.x, spot.y, key);
         scene.physics.add.existing(this.sprite, true);
+        this.sprite.setDepth(spot.y);
     }
 }

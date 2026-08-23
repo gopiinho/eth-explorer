@@ -1,8 +1,8 @@
 export const STREET_LINES: string[][] = [
     [
-        'Fresh swaps off the boat from Arbitrum.',
-        'One token in, two tokens out. That is the promise.',
-        'Ask me about impermanent loss. Go on. Ask.',
+        'Staking stETH feels like earning rent on air.',
+        'One token in, one liquid token out. That is the promise.',
+        'Ask me about validator math. Go on. Ask.',
     ],
     ['Step right up to Aave Bank. Loans for days.', 'Collateral? Just your dreams will do.'],
     ["Everything's an NFT these days. Even my lunch.", 'The marketplace opens soon.'],
@@ -17,10 +17,14 @@ export const INTERIOR_NPCS: Record<string, { lines: string[] }> = {
         lines: [
             'Welcome to Aave Bank.',
             'The ledger runs on ETH. Everything else is noise.',
-            'Deposits open in a later build. For now: just look.',
+            'Let me pull the live lending rate for you.',
         ],
     },
     exchange: {
-        lines: ['Uniswap Exchange — every token finds a pool.', 'Swaps are pending arrival. Check back soon.'],
+        lines: [
+            'Welcome to the Lido vault.',
+            'Deposit ETH, receive stETH. The rate follows the shares.',
+            'Let me pull the live staking rate for you.',
+        ],
     },
 };

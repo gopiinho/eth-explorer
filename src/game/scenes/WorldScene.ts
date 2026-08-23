@@ -1,14 +1,18 @@
-import { Input, Scene } from 'phaser';
+import { Actions, type GameObjects, Input, Scene } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
 import { STREET_LINES } from '../data/npcs';
 import { NPC } from '../entities/NPC';
 import { Player, type PlayerInput } from '../entities/Player';
 import { Vehicle } from '../entities/Vehicle';
+import { TEX } from '../visual/TextureFactory';
 import { BuildingManager, leavePosition } from '../world/BuildingManager';
 import { DistrictManager } from '../world/DistrictManager';
 import { MapManager } from '../world/MapManager';
+import { TileRenderer } from '../world/TileRenderer';
 import type { TownBuilding } from '../world/TownGenerator';
+
+const NPC_TEXTURES = [TEX.npcA, TEX.npcB, TEX.npcC];
 
 export class WorldScene extends Scene {
     private district!: DistrictManager;
@@ -17,7 +21,7 @@ export class WorldScene extends Scene {
     private player!: Player;
     private npcs: NPC[] = [];
     private vehicles: Vehicle[] = [];
-    private solids: Phaser.GameObjects.Rectangle[] = [];
+    private solids: GameObjects.GameObject[] = [];
     private keys!: Record<string, Input.Keyboard.Key>;
     private currentDistrict = '';
 
@@ -33,6 +37,7 @@ export class WorldScene extends Scene {
         this.district = new DistrictManager(systems.state.seed);
         const town = this.district.town;
 
+        new TileRenderer(this, town);
         this.map = new MapManager(this, town);
         this.buildings = new BuildingManager(this, town, {
             onEnter: (building) => this.enterBuilding(building),
@@ -47,6 +52,7 @@ export class WorldScene extends Scene {
         for (const spawn of town.npcSpawns) {
             const npc = new NPC(this, spawn.x, spawn.y, {
                 lines: STREET_LINES[this.npcs.length % STREET_LINES.length],
+                texture: NPC_TEXTURES[this.npcs.length % NPC_TEXTURES.length],
                 worldWidth: town.worldWidth,
                 worldHeight: town.worldHeight,
             });
@@ -78,18 +84,29 @@ export class WorldScene extends Scene {
         physics.add.collider(npcSolids, npcSolids);
         physics.add.collider(npcSolids, this.solids);
 
-        this.cameras.main.setBounds(0, 0, town.worldWidth, town.worldHeight);
-        this.cameras.main.startFollow(this.player.sprite, true, 0.12, 0.12);
-        this.cameras.main.setDeadzone(140, 100);
+        const camera = this.cameras.main;
+        camera.setBounds(0, 0, town.worldWidth, town.worldHeight);
+        camera.setZoom(1.5);
+        camera.roundPixels = true;
+        camera.startFollow(this.player.sprite, true, 0.12, 0.12);
+        camera.setDeadzone(140, 100);
+        Actions.AddEffectBloom(camera, {
+            threshold: 0.55,
+            blurRadius: 3,
+            blurSteps: 3,
+            blurQuality: 0,
+            blendAmount: 0.55,
+        });
+        camera.filters.external.addVignette(0.5, 0.5, 0.85, 0.45);
 
-        this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<
-            string,
-            Input.Keyboard.Key
-        >;
+        const keyboard = this.input.keyboard;
+        this.keys = keyboard
+            ? (keyboard.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<string, Input.Keyboard.Key>)
+            : {};
 
-        EventBus.on('lightning', this.onLightning, this);
         this.events.once('shutdown', this.onSceneShutdown, this);
 
+        this.currentDistrict = '';
         this.currentDistrict = '';
         EventBus.emit('district-changed', {
             district: this.district.labelFor(this.district.getDistrictOf(this.player.x, this.player.y)),
@@ -103,14 +120,13 @@ export class WorldScene extends Scene {
         const input = this.readInput();
         this.player.update(input);
         for (const npc of this.npcs) {
-            npc.update(systems.state.secondsOfDay, systems.state.weather);
+            npc.update();
         }
         systems.interaction.update(this.player.x, this.player.y, input.interact);
         this.updateDistrict();
     }
 
     private onSceneShutdown() {
-        EventBus.off('lightning', this.onLightning, this);
         getSystems().interaction.clear();
     }
 
@@ -146,9 +162,5 @@ export class WorldScene extends Scene {
             buildingId: building.interiorId ?? 'unknown',
             buildingName: building.label ?? 'BUILDING',
         });
-    }
-
-    private onLightning() {
-        this.cameras.main.shake(80, 0.002);
     }
 }

@@ -1,4 +1,6 @@
 import { Scene } from 'phaser';
+import { EventBus } from '../core/EventBus';
+import { createAnims, generateAllTextures } from '../visual/TextureFactory';
 
 export class PreloadScene extends Scene {
     constructor() {
@@ -6,6 +8,9 @@ export class PreloadScene extends Scene {
     }
 
     create() {
+        generateAllTextures(this);
+        createAnims(this);
+        EventBus.emit('textures-ready');
         this.scene.start('World');
     }
 }

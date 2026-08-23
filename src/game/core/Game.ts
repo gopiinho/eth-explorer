@@ -6,18 +6,18 @@ import { UIScene } from '../scenes/UIScene';
 import { WorldScene } from '../scenes/WorldScene';
 import { EconomySystem } from '../systems/EconomySystem';
 import { InteractionSystem } from '../systems/InteractionSystem';
+import { ProtocolSystem } from '../systems/ProtocolSystem';
 import { SaveSystem } from '../systems/SaveSystem';
 import { TimeSystem } from '../systems/TimeSystem';
-import { WeatherSystem } from '../systems/WeatherSystem';
 import { GameState } from './GameState';
 
 export interface GameSystems {
     state: GameState;
     save: SaveSystem;
     time: TimeSystem;
-    weather: WeatherSystem;
     economy: EconomySystem;
     interaction: InteractionSystem;
+    protocol: ProtocolSystem;
 }
 
 const WORLD_SEED = 1337;
@@ -35,6 +35,7 @@ const config: Types.Core.GameConfig = {
     type: AUTO,
     parent: 'game-container',
     backgroundColor: '#05010f',
+    pixelArt: true,
     scale: {
         mode: Scale.RESIZE,
         autoCenter: Scale.CENTER_BOTH,
@@ -59,9 +60,9 @@ const StartGame = (parent: string) => {
         state,
         save,
         time: new TimeSystem(state),
-        weather: new WeatherSystem(state),
         economy: new EconomySystem(state),
         interaction: new InteractionSystem(),
+        protocol: new ProtocolSystem(),
     };
     const game = new PhaserGameClass({ ...config, parent });
     window.addEventListener('pagehide', () => save.save());

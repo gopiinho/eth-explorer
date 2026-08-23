@@ -1,19 +1,11 @@
-import { type GameObjects, Math as PhaserMath, type Scene } from 'phaser';
-import type { WeatherType } from '../core/GameState';
+import { Math as PhaserMath, type Scene } from 'phaser';
+import { TEX } from '../visual/TextureFactory';
 
-const NPC_SIZE = 28;
 const BASE_SPEED = 70;
-const RAIN_SPEED_MULTIPLIER = 0.7;
-const NIGHT_START = 23 * 3600;
-const NIGHT_END = 7 * 3600;
-
-const COLORS = {
-    body: 0xef4444,
-    outline: 0x7f1d1d,
-};
 
 export interface NpcOptions {
     lines: string[];
+    texture?: string;
     isStatic?: boolean;
     wanderRadius?: number;
     worldWidth: number;
@@ -21,10 +13,11 @@ export interface NpcOptions {
 }
 
 export class NPC {
-    readonly sprite: GameObjects.Rectangle;
+    readonly sprite: Phaser.GameObjects.Sprite;
     readonly pos = { x: 0, y: 0 };
     readonly lines: string[];
     private body: Phaser.Physics.Arcade.Body;
+    private texture: string;
     private isStatic: boolean;
     private wanderRadius: number;
     private worldWidth: number;
@@ -37,6 +30,7 @@ export class NPC {
 
     constructor(scene: Scene, x: number, y: number, opts: NpcOptions) {
         this.lines = opts.lines;
+        this.texture = opts.texture ?? TEX.npcA;
         this.isStatic = opts.isStatic ?? false;
         this.wanderRadius = opts.wanderRadius ?? 220;
         this.worldWidth = opts.worldWidth;
@@ -46,33 +40,29 @@ export class NPC {
         this.targetX = x;
         this.targetY = y;
 
-        this.sprite = scene.add
-            .rectangle(x, y, NPC_SIZE, NPC_SIZE, COLORS.body)
-            .setStrokeStyle(2, COLORS.outline)
-            .setDepth(15);
+        this.sprite = scene.add.sprite(x, y, this.texture);
         scene.physics.add.existing(this.sprite, this.isStatic);
         this.body = this.sprite.body as Phaser.Physics.Arcade.Body;
+        this.sprite.setDepth(y);
         this.pos.x = x;
         this.pos.y = y;
+        this.sprite.play(`${this.texture}-idle`);
     }
 
-    update(secondsOfDay: number, weather: WeatherType) {
+    update() {
         this.pos.x = this.sprite.x;
         this.pos.y = this.sprite.y;
+        this.sprite.setDepth(this.sprite.y);
 
         if (this.isStatic) {
-            return;
-        }
-
-        const isNight = secondsOfDay >= NIGHT_START || secondsOfDay < NIGHT_END;
-        if (isNight) {
-            this.body.setVelocity(0, 0);
+            this.playIdle();
             return;
         }
 
         const now = this.sceneTime();
         if (now < this.waitUntil) {
             this.body.setVelocity(0, 0);
+            this.playIdle();
             return;
         }
 
@@ -83,16 +73,34 @@ export class NPC {
             const radius = PhaserMath.Between(60, this.wanderRadius);
             this.targetX = PhaserMath.Clamp(this.homeX + Math.cos(angle) * radius, 100, this.worldWidth - 100);
             this.targetY = PhaserMath.Clamp(this.homeY + Math.sin(angle) * radius, 100, this.worldHeight - 100);
+            this.playIdle();
             return;
         }
 
         const angle = PhaserMath.Angle.Between(this.sprite.x, this.sprite.y, this.targetX, this.targetY);
-        const speed = BASE_SPEED * (weather === 'rain' ? RAIN_SPEED_MULTIPLIER : 1);
-        this.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+        const speed = BASE_SPEED;
+        const vx = Math.cos(angle) * speed;
+        this.body.setVelocity(vx, Math.sin(angle) * speed);
+        if (vx !== 0) {
+            this.sprite.setFlipX(vx < 0);
+        }
+        this.playWalk();
     }
 
     private sceneTime(): number {
         return this.sprite.scene.time.now;
+    }
+
+    private playWalk() {
+        if (this.sprite.anims.currentAnim?.key !== `${this.texture}-walk`) {
+            this.sprite.play(`${this.texture}-walk`, true);
+        }
+    }
+
+    private playIdle() {
+        if (this.sprite.anims.currentAnim?.key !== `${this.texture}-idle`) {
+            this.sprite.play(`${this.texture}-idle`, true);
+        }
     }
 
     destroy() {

@@ -1,67 +1,38 @@
-import { type GameObjects, Scene } from 'phaser';
+import { type GameObjects, Scene, Scenes } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
-import type { WeatherType } from '../core/GameState';
 
 const FONT = 'monospace';
 
-const OVERLAY_COLORS: Record<WeatherType, number> = {
-    clear: 0x0f172a,
-    rain: 0x1e3a8a,
-    fog: 0x9ca3af,
-};
-
-const OVERLAY_ALPHA: Record<WeatherType, number> = {
-    clear: 0,
-    rain: 0.14,
-    fog: 0.22,
-};
-
-const WEATHER_LABEL: Record<WeatherType, string> = {
-    clear: 'CLEAR',
-    rain: 'RAIN',
-    fog: 'FOG',
-};
-
 export class UIScene extends Scene {
-    private overlay!: GameObjects.Rectangle;
     private prompt!: GameObjects.Text;
     private dialogueBox!: GameObjects.Rectangle;
     private dialogueText!: GameObjects.Text;
     private clockText!: GameObjects.Text;
     private districtText!: GameObjects.Text;
-    private economyText!: GameObjects.Text;
-    private weatherText!: GameObjects.Text;
+    private noticeText!: GameObjects.Text;
+    private noticeUntil = 0;
 
     constructor() {
         super('UI');
     }
 
     create() {
-        this.overlay = this.add
-            .rectangle(0, 0, 0, 0, OVERLAY_COLORS.clear, 0)
-            .setOrigin(0.5)
-            .setScrollFactor(0)
-            .setDepth(0);
-
         this.clockText = this.add
             .text(16, 56, '', { fontFamily: FONT, fontSize: '14px', color: '#e2e8f0' })
             .setScrollFactor(0)
             .setDepth(50);
-        this.weatherText = this.add
+        this.districtText = this.add
             .text(16, 76, '', { fontFamily: FONT, fontSize: '12px', color: '#94a3b8' })
             .setScrollFactor(0)
             .setDepth(50);
-        this.districtText = this.add
-            .text(16, 96, '', { fontFamily: FONT, fontSize: '12px', color: '#94a3b8' })
-            .setScrollFactor(0)
-            .setDepth(50);
 
-        this.economyText = this.add
-            .text(0, 56, '', { fontFamily: FONT, fontSize: '14px', color: '#eab308' })
-            .setOrigin(1, 0)
+        this.noticeText = this.add
+            .text(0, 44, '', { fontFamily: FONT, fontSize: '13px', color: '#f0abfc', align: 'center' })
+            .setOrigin(0.5)
             .setScrollFactor(0)
-            .setDepth(50);
+            .setDepth(60)
+            .setVisible(false);
 
         this.prompt = this.add
             .text(0, 0, '', { fontFamily: FONT, fontSize: '15px', color: '#94a3b8' })
@@ -94,29 +65,41 @@ export class UIScene extends Scene {
         EventBus.on('dialogue-advance', this.onDialogueAdvance, this);
         EventBus.on('dialogue-hide', this.onDialogueHide, this);
         EventBus.on('time-tick', this.onTimeTick, this);
-        EventBus.on('weather-change', this.onWeatherChange, this);
-        EventBus.on('lightning', this.onLightning, this);
-        EventBus.on('economy-change', this.onEconomyChange, this);
         EventBus.on('district-changed', this.onDistrictChanged, this);
+        EventBus.on('world-notice', this.onWorldNotice, this);
+        EventBus.on('tx-confirmed', this.onTxConfirmed, this);
+        EventBus.on('tx-failed', this.onTxFailed, this);
 
-        const systems = getSystems();
-        this.applyWeather(systems.state.weather);
-        this.onEconomyChange({ tokens: systems.economy.balance() });
+        const cleanup = () => {
+            EventBus.off('interaction-prompt', this.onPrompt, this);
+            EventBus.off('dialogue-show', this.onDialogueShow, this);
+            EventBus.off('dialogue-advance', this.onDialogueAdvance, this);
+            EventBus.off('dialogue-hide', this.onDialogueHide, this);
+            EventBus.off('time-tick', this.onTimeTick, this);
+            EventBus.off('district-changed', this.onDistrictChanged, this);
+            EventBus.off('world-notice', this.onWorldNotice, this);
+            EventBus.off('tx-confirmed', this.onTxConfirmed, this);
+            EventBus.off('tx-failed', this.onTxFailed, this);
+        };
+        this.events.once(Scenes.Events.SHUTDOWN, cleanup);
+        this.events.once(Scenes.Events.DESTROY, cleanup);
     }
 
     update(_time: number, delta: number) {
         const systems = getSystems();
         const deltaSeconds = Math.min(delta / 1000, 0.05);
         systems.time.update(deltaSeconds);
-        systems.weather.update(deltaSeconds);
         systems.save.update(deltaSeconds);
+        systems.protocol.update(delta);
 
         const width = this.scale.width;
         const height = this.scale.height;
-        this.overlay.setSize(width, height);
-        this.overlay.setPosition(width / 2, height / 2);
-        this.economyText.setX(width - 16);
         this.prompt.setPosition(width / 2, height - 36);
+        this.noticeText.setPosition(width / 2, 44);
+
+        if (this.noticeText.visible && this.time.now >= this.noticeUntil) {
+            this.noticeText.setVisible(false);
+        }
 
         if (this.dialogueBox.visible) {
             const x = width / 2;
@@ -158,34 +141,20 @@ export class UIScene extends Scene {
         this.clockText.setText(`DAY ${day} · ${hh}:${mm}`);
     }
 
-    private onWeatherChange({ weather }: { weather: WeatherType }) {
-        this.applyWeather(weather);
-    }
-
-    private applyWeather(weather: WeatherType) {
-        this.overlay.setFillStyle(OVERLAY_COLORS[weather], OVERLAY_ALPHA[weather]);
-        this.weatherText.setText(`SKY: ${WEATHER_LABEL[weather]}`);
-    }
-
-    private onLightning() {
-        this.tweens.add({
-            targets: this.overlay,
-            alpha: 0.6,
-            duration: 60,
-            yoyo: true,
-            repeat: 1,
-            onComplete: () => {
-                const systems = getSystems();
-                this.overlay.setAlpha(OVERLAY_ALPHA[systems.state.weather]);
-            },
-        });
-    }
-
-    private onEconomyChange({ tokens }: { tokens: number }) {
-        this.economyText.setText(`${tokens.toFixed(4)} ETH`);
-    }
-
     private onDistrictChanged({ district }: { district: string }) {
         this.districtText.setText(`DISTRICT: ${district}`);
+    }
+
+    private onWorldNotice(text: string) {
+        this.noticeText.setText(text).setVisible(true);
+        this.noticeUntil = this.time.now + 4500;
+    }
+
+    private onTxConfirmed({ label }: { label: string }) {
+        this.onWorldNotice(`TRANSACTION CONFIRMED · ${label.toUpperCase()}`);
+    }
+
+    private onTxFailed() {
+        this.onWorldNotice('TRANSACTION FAILED');
     }
 }
