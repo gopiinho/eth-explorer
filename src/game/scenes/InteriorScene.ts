@@ -1,4 +1,4 @@
-import { Actions, Input, Scene } from 'phaser';
+import { Input, Scene } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
 import type { AaveRate, LidoRate } from '../core/web3';
@@ -180,14 +180,6 @@ export class InteriorScene extends Scene {
         camera.setZoom(2);
         camera.roundPixels = true;
         camera.startFollow(this.player.sprite, true, 0.12, 0.12);
-        Actions.AddEffectBloom(camera, {
-            threshold: 0.55,
-            blurRadius: 3,
-            blurSteps: 3,
-            blurQuality: 0,
-            blendAmount: 0.55,
-        });
-        camera.filters.external.addVignette(0.5, 0.5, 0.85, 0.45);
 
         const keyboard = this.input.keyboard;
         this.keys = keyboard
@@ -196,7 +188,6 @@ export class InteriorScene extends Scene {
 
         this.events.once('shutdown', this.onSceneShutdown, this);
 
-        EventBus.emit('current-scene-ready', this);
         EventBus.emit('current-scene-ready', this);
     }
 

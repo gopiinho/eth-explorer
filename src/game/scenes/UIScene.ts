@@ -8,7 +8,6 @@ export class UIScene extends Scene {
     private prompt!: GameObjects.Text;
     private dialogueBox!: GameObjects.Rectangle;
     private dialogueText!: GameObjects.Text;
-    private clockText!: GameObjects.Text;
     private districtText!: GameObjects.Text;
     private noticeText!: GameObjects.Text;
     private noticeUntil = 0;
@@ -18,31 +17,46 @@ export class UIScene extends Scene {
     }
 
     create() {
-        this.clockText = this.add
-            .text(16, 56, '', { fontFamily: FONT, fontSize: '14px', color: '#e2e8f0' })
-            .setScrollFactor(0)
-            .setDepth(50);
         this.districtText = this.add
-            .text(16, 76, '', { fontFamily: FONT, fontSize: '12px', color: '#94a3b8' })
+            .text(16, 60, '', {
+                fontFamily: FONT,
+                fontSize: '12px',
+                color: '#2f4a36',
+                backgroundColor: 'rgba(255,252,244,0.85)',
+                padding: { x: 8, y: 4 },
+            })
             .setScrollFactor(0)
             .setDepth(50);
 
         this.noticeText = this.add
-            .text(0, 44, '', { fontFamily: FONT, fontSize: '13px', color: '#f0abfc', align: 'center' })
+            .text(0, 44, '', {
+                fontFamily: FONT,
+                fontSize: '13px',
+                color: '#fffaf0',
+                backgroundColor: 'rgba(47,107,74,0.92)',
+                padding: { x: 12, y: 5 },
+                align: 'center',
+            })
             .setOrigin(0.5)
             .setScrollFactor(0)
             .setDepth(60)
             .setVisible(false);
 
         this.prompt = this.add
-            .text(0, 0, '', { fontFamily: FONT, fontSize: '15px', color: '#94a3b8' })
+            .text(0, 0, '', {
+                fontFamily: FONT,
+                fontSize: '15px',
+                color: '#2b2620',
+                backgroundColor: 'rgba(255,252,244,0.92)',
+                padding: { x: 10, y: 5 },
+            })
             .setOrigin(0.5)
             .setScrollFactor(0)
             .setDepth(100)
             .setVisible(false);
 
         this.dialogueBox = this.add
-            .rectangle(0, 0, 0, 0, 0x000000, 0.85)
+            .rectangle(0, 0, 0, 0, 0x2b2620, 0.88)
             .setOrigin(0.5)
             .setScrollFactor(0)
             .setDepth(1000)
@@ -51,7 +65,7 @@ export class UIScene extends Scene {
             .text(0, 0, '', {
                 fontFamily: FONT,
                 fontSize: '16px',
-                color: '#e2e8f0',
+                color: '#fffaf0',
                 align: 'center',
                 wordWrap: { width: 680 },
             })
@@ -64,7 +78,6 @@ export class UIScene extends Scene {
         EventBus.on('dialogue-show', this.onDialogueShow, this);
         EventBus.on('dialogue-advance', this.onDialogueAdvance, this);
         EventBus.on('dialogue-hide', this.onDialogueHide, this);
-        EventBus.on('time-tick', this.onTimeTick, this);
         EventBus.on('district-changed', this.onDistrictChanged, this);
         EventBus.on('world-notice', this.onWorldNotice, this);
         EventBus.on('tx-confirmed', this.onTxConfirmed, this);
@@ -75,7 +88,6 @@ export class UIScene extends Scene {
             EventBus.off('dialogue-show', this.onDialogueShow, this);
             EventBus.off('dialogue-advance', this.onDialogueAdvance, this);
             EventBus.off('dialogue-hide', this.onDialogueHide, this);
-            EventBus.off('time-tick', this.onTimeTick, this);
             EventBus.off('district-changed', this.onDistrictChanged, this);
             EventBus.off('world-notice', this.onWorldNotice, this);
             EventBus.off('tx-confirmed', this.onTxConfirmed, this);
@@ -88,7 +100,6 @@ export class UIScene extends Scene {
     update(_time: number, delta: number) {
         const systems = getSystems();
         const deltaSeconds = Math.min(delta / 1000, 0.05);
-        systems.time.update(deltaSeconds);
         systems.save.update(deltaSeconds);
         systems.protocol.update(delta);
 
@@ -133,12 +144,6 @@ export class UIScene extends Scene {
     private onDialogueHide() {
         this.dialogueBox.setVisible(false);
         this.dialogueText.setVisible(false);
-    }
-
-    private onTimeTick({ day, hours, minutes }: { day: number; hours: number; minutes: number }) {
-        const hh = String(hours).padStart(2, '0');
-        const mm = String(minutes).padStart(2, '0');
-        this.clockText.setText(`DAY ${day} · ${hh}:${mm}`);
     }
 
     private onDistrictChanged({ district }: { district: string }) {

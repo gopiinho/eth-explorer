@@ -20,14 +20,14 @@ function GameHud() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3">
             <div className="flex items-center gap-2">
                 <WalletConnect triggerClassName="pointer-events-auto" />
-                <span className="border-2 border-white/70 bg-black/50 px-3 py-1 font-mono text-xs tracking-widest text-white/70">
+                <span className="rounded-full border border-[#cfc4ae] bg-paper/90 px-3 py-1.5 text-xs font-medium text-ink shadow-sm backdrop-blur-sm">
                     {balanceLabel}
                 </span>
             </div>
             <div className="flex items-center gap-2">
                 <Link
                     href="/"
-                    className="pointer-events-auto border-2 border-white/70 bg-black/50 px-3 py-1 font-mono text-xs tracking-widest text-white/90 uppercase transition-colors hover:border-white hover:bg-black/70"
+                    className="pointer-events-auto rounded-full border border-[#cfc4ae] bg-paper/90 px-3 py-1.5 text-xs font-semibold tracking-wide text-forest-deep uppercase shadow-sm backdrop-blur-sm transition-colors hover:border-forest/50 hover:bg-paper hover:text-forest"
                 >
                     Menu
                 </Link>

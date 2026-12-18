@@ -1,10 +1,10 @@
 # Ethereum Town
 
-A browser-based 2D pixel-art cyberpunk life simulation game built around the Ethereum ecosystem. The player enters a small explorable neon district, connects their Ethereum wallet, and interacts with buildings, characters, and locations that represent real Web3 protocols and concepts. The goal: make blockchain interactions feel like natural activities inside a game world, not a DeFi dashboard.
+A browser-based 2D pixel-art life simulation game set in a small sunny town, built around the Ethereum ecosystem. The player enters a cozy, explorable present-day town, connects their Ethereum wallet, and interacts with buildings, characters, and locations that represent real Web3 protocols and concepts. The goal: make blockchain interactions feel like natural activities inside a game world, not a DeFi dashboard.
 
 ## Project Overview
 
-The player walks into a small, polished neon-soaked cyberpunk district. Different buildings represent real protocols:
+The player walks into a small, polished town full of trees, parks, and modern tiling under clear daylight. Different buildings represent real protocols:
 
 - **Aave Bank** — lending/supply/withdraw positions
 - **Uniswap Exchange** — token swaps
@@ -72,7 +72,7 @@ Landing page should feel like an indie game's website — title, description, at
 
 ## Visual Direction
 
-Polished 2D pixel-art aesthetic inspired by classic cyberpunk titles (Deus Ex, Shadowrun, Snatcher) and synthwave art. Prioritize: strong environmental design, interesting buildings, character animations, atmospheric lighting, consistent pixel-art style, good UI/UX, smooth movement, coherent color palette (deep blacks, neon cyan, magenta), visual feedback for interactions. All game-specific artwork and assets are custom project assets.
+Polished 2D pixel-art aesthetic inspired by classic farming and life-simulation games. Present-day small-town setting with nature woven into modern tiling: trees, parks, grass, and earthy facades. Daylight only — no night cycle and no weather yet. Prioritize: strong environmental design, interesting buildings, character animations, natural daylight lighting, consistent pixel-art style, good UI/UX, smooth movement, coherent color palette (greens, warm stone, sky blue, earthy facades), visual feedback for interactions. All game-specific artwork and assets are custom project assets.
 
 ## Initial Vertical Slice (First Milestone)
 
@@ -84,7 +84,7 @@ Goal: a small, polished, end-to-end experience. Not quantity.
 
 ## Future Expansion (Design for, don't implement)
 
-Player-owned houses, hacking, inventory, shops, NPC relationships, quests, NFT items/furniture, player marketplace, ENS identity, on-chain achievements, reputation, staking, DAO governance, more protocols, L2 districts, multiplayer, town-wide events. Establish a strong foundation without prematurely implementing these.
+Player-owned houses, weather, inventory, shops, NPC relationships, quests, NFT items/furniture, player marketplace, ENS identity, on-chain achievements, reputation, staking, DAO governance, more protocols, L2 districts, multiplayer, town-wide events. Establish a strong foundation without prematurely implementing these.
 
 ## Current Project State
 
@@ -92,7 +92,7 @@ Menu + game split on one deployment. Existing files:
 
 - `src/pages/index.tsx` — main menu page (menu screen, no Phaser)
 - `src/pages/play.tsx` — game page (full-screen Phaser + HUD overlay)
-- `src/components/MenuScreen.tsx` — cyberpunk menu screen
+- `src/components/MenuScreen.tsx` — warm daytime menu screen
 - `src/components/GameHud.tsx` — in-game HUD (wallet chip, network, menu link)
 - `src/PhaserGame.tsx` — React ↔ Phaser bridge component
 - `src/game/main.ts` — Phaser game bootstrap
@@ -135,6 +135,6 @@ Not yet set up: wagmi, viem, wallet connection, game world/map, art assets.
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev` — verify in `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->

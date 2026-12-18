@@ -58,6 +58,8 @@ export class TileRenderer {
                 fontFamily: FONT,
                 fontSize: '14px',
                 color: PALETTE.textDim,
+                backgroundColor: PALETTE.signBg,
+                padding: { left: 10, right: 10, top: 4, bottom: 4 },
             })
             .setOrigin(0.5)
             .setDepth(3000);

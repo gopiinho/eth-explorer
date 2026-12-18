@@ -8,13 +8,11 @@ import { EconomySystem } from '../systems/EconomySystem';
 import { InteractionSystem } from '../systems/InteractionSystem';
 import { ProtocolSystem } from '../systems/ProtocolSystem';
 import { SaveSystem } from '../systems/SaveSystem';
-import { TimeSystem } from '../systems/TimeSystem';
 import { GameState } from './GameState';
 
 export interface GameSystems {
     state: GameState;
     save: SaveSystem;
-    time: TimeSystem;
     economy: EconomySystem;
     interaction: InteractionSystem;
     protocol: ProtocolSystem;
@@ -34,7 +32,7 @@ export function getSystems(): GameSystems {
 const config: Types.Core.GameConfig = {
     type: AUTO,
     parent: 'game-container',
-    backgroundColor: '#05010f',
+    backgroundColor: '#8ec5e8',
     pixelArt: true,
     scale: {
         mode: Scale.RESIZE,
@@ -59,7 +57,6 @@ const StartGame = (parent: string) => {
     systems = {
         state,
         save,
-        time: new TimeSystem(state),
         economy: new EconomySystem(state),
         interaction: new InteractionSystem(),
         protocol: new ProtocolSystem(),

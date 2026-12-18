@@ -8,7 +8,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
     title: 'Ethereum Town',
-    description: 'Explore the Ethereum ecosystem in a neon cyberpunk district.',
+    description: 'Explore a cozy present-day town built around the Ethereum ecosystem.',
     icons: { icon: '/favicon.png' },
 };
 

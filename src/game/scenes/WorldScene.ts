@@ -1,4 +1,4 @@
-import { Actions, type GameObjects, Input, Scene } from 'phaser';
+import { type GameObjects, Input, Scene } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
 import { STREET_LINES } from '../data/npcs';
@@ -90,14 +90,6 @@ export class WorldScene extends Scene {
         camera.roundPixels = true;
         camera.startFollow(this.player.sprite, true, 0.12, 0.12);
         camera.setDeadzone(140, 100);
-        Actions.AddEffectBloom(camera, {
-            threshold: 0.55,
-            blurRadius: 3,
-            blurSteps: 3,
-            blurQuality: 0,
-            blendAmount: 0.55,
-        });
-        camera.filters.external.addVignette(0.5, 0.5, 0.85, 0.45);
 
         const keyboard = this.input.keyboard;
         this.keys = keyboard
@@ -106,7 +98,6 @@ export class WorldScene extends Scene {
 
         this.events.once('shutdown', this.onSceneShutdown, this);
 
-        this.currentDistrict = '';
         this.currentDistrict = '';
         EventBus.emit('district-changed', {
             district: this.district.labelFor(this.district.getDistrictOf(this.player.x, this.player.y)),

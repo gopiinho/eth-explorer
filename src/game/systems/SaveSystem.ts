@@ -3,6 +3,34 @@ import type { GameState, SaveData } from '../core/GameState';
 const SAVE_KEY = 'ethereum-town-save-v1';
 const AUTOSAVE_INTERVAL = 30;
 
+interface LegacySaveData {
+    version: 2;
+    seed: number;
+    spawnX: number | null;
+    spawnY: number | null;
+    tokens: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+}
+
+function parseSaveData(raw: unknown): SaveData | null {
+    if (!isRecord(raw)) {
+        return null;
+    }
+    if (raw.version !== 3 && raw.version !== 2) {
+        return null;
+    }
+    if (typeof raw.seed !== 'number') {
+        return null;
+    }
+    const spawnX = typeof raw.spawnX === 'number' ? raw.spawnX : null;
+    const spawnY = typeof raw.spawnY === 'number' ? raw.spawnY : null;
+    const tokens = typeof raw.tokens === 'number' ? raw.tokens : Number.NaN;
+    return { version: 3, seed: raw.seed, spawnX, spawnY, tokens };
+}
+
 export class SaveSystem {
     private state: GameState;
     private autosaveTimer = AUTOSAVE_INTERVAL;
@@ -17,13 +45,17 @@ export class SaveSystem {
             if (!raw) {
                 return;
             }
-            const data = JSON.parse(raw) as SaveData;
-            if (data?.version !== 2) {
+            const data = parseSaveData(JSON.parse(raw) as LegacySaveData | SaveData);
+            if (!data) {
                 return;
             }
             this.state.applySaveData(data);
         } catch {
-            localStorage.removeItem(SAVE_KEY);
+            try {
+                localStorage.removeItem(SAVE_KEY);
+            } catch {
+                // storage unavailable — continue without persistence
+            }
         }
     }
 

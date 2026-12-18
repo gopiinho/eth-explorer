@@ -38,8 +38,8 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
     }, [open, clearError]);
 
     const chipClasses = cn(
-        'border-2 border-cyan-400/70 bg-black/50 px-3 py-1 font-mono text-xs tracking-widest text-cyan-200',
-        'hover:border-cyan-300 hover:text-cyan-100 [text-shadow:0_0_6px_#00fff9]',
+        'rounded-full border border-[#cfc4ae] bg-paper/95 px-3 py-1.5 text-xs font-medium text-ink shadow-sm backdrop-blur-sm',
+        'hover:border-forest/50 hover:bg-[#f0e8d8] hover:text-forest-deep',
         triggerClassName,
     );
 
@@ -47,7 +47,7 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
         <Dialog open={open} onOpenChange={setOpen}>
             {isConnected && shortAddress ? (
                 <Button variant="ghost" className={chipClasses} onClick={() => setOpen(true)}>
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                    <span className="size-2 rounded-full bg-emerald-600" aria-hidden="true" />
                     {shortAddress}
                 </Button>
             ) : (
@@ -57,26 +57,26 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                 </Button>
             )}
 
-            <DialogContent className="rounded-none border-2 border-cyan-400/60 bg-[#060213]/95 font-mono text-white shadow-[0_0_60px_rgba(0,255,249,0.15)]">
+            <DialogContent className="rounded-2xl border border-[#ddd3c0] bg-paper text-ink shadow-xl">
                 <DialogHeader>
-                    <DialogTitle className="text-xs tracking-[0.3em] text-cyan-300 uppercase">
+                    <DialogTitle className="text-lg font-semibold text-ink">
                         {isConnected ? 'Account' : 'Connect Wallet'}
                     </DialogTitle>
-                    <DialogDescription className="text-xs tracking-widest text-white/50">
-                        {isConnected ? address : 'Choose a wallet to enter the district.'}
+                    <DialogDescription className="text-xs break-all text-bark">
+                        {isConnected ? address : 'Choose a wallet to enter town.'}
                     </DialogDescription>
                 </DialogHeader>
 
                 {isConnected ? (
                     <div className="flex flex-col gap-3">
                         {isWrongNetwork ? (
-                            <div className="flex flex-col gap-2 border-2 border-amber-400/60 bg-amber-400/10 p-3">
-                                <span className="text-[0.7rem] tracking-widest text-amber-200">
+                            <div className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
+                                <span className="text-xs leading-relaxed font-medium text-amber-800">
                                     Wrong network — switch to Base Sepolia to continue.
                                 </span>
                                 <Button
                                     variant="ghost"
-                                    className="cursor-pointer border-2 border-amber-400/60 px-2 py-1 text-[0.7rem] tracking-widest text-amber-200 hover:bg-amber-400/20"
+                                    className="cursor-pointer justify-start rounded-lg border border-amber-400 bg-amber-100/60 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100 hover:text-amber-900"
                                     onClick={switchToBase}
                                     disabled={isSwitchingChain}
                                 >
@@ -84,14 +84,14 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                                 </Button>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-2 border-2 border-emerald-400/60 bg-emerald-400/10 p-3 text-[0.7rem] tracking-widest text-emerald-200">
-                                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+                                <span className="size-2 rounded-full bg-emerald-600" aria-hidden="true" />
                                 {chain?.name} — ready
                             </div>
                         )}
                         <Button
                             variant="ghost"
-                            className="cursor-pointer border-2 border-pink-500/60 px-2 py-2 text-[0.7rem] tracking-widest text-pink-300 hover:bg-pink-500/10"
+                            className="cursor-pointer justify-start rounded-lg border border-[#e2c4b4] bg-[#fbf1ea] px-3 py-2 text-xs font-medium text-terracotta hover:bg-[#f6e3d7] hover:text-terracotta"
                             onClick={() => disconnect()}
                         >
                             <PowerIcon className="size-3.5" aria-hidden="true" />
@@ -101,7 +101,7 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                 ) : (
                     <div className="flex flex-col gap-2">
                         {connectors.length === 0 ? (
-                            <p className="p-3 text-xs leading-relaxed text-white/60">
+                            <p className="rounded-xl border border-[#ddd3c0] bg-cream/60 p-3 text-xs leading-relaxed text-[#6f6455]">
                                 No wallet detected. Install MetaMask, Rabby, or another browser wallet to continue.
                             </p>
                         ) : (
@@ -111,7 +111,7 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                                     <Button
                                         key={connector.uid}
                                         variant="ghost"
-                                        className="flex w-full cursor-pointer items-center justify-between rounded-none border-2 border-white/15 bg-white/5 px-3 py-5 tracking-widest hover:border-cyan-400/70 hover:bg-cyan-400/10 hover:text-cyan-100"
+                                        className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#ddd3c0] bg-white/70 px-3 py-4 text-sm font-medium text-ink hover:border-forest/40 hover:bg-[#eef3e6] hover:text-forest-deep"
                                         onClick={() => connectTo(connector)}
                                         disabled={pending}
                                     >
@@ -129,13 +129,13 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                                             )}
                                             {connector.name}
                                         </span>
-                                        {pending && <span className="text-[0.7rem] text-cyan-300">connecting…</span>}
+                                        {pending && <span className="text-xs text-bark">connecting…</span>}
                                     </Button>
                                 );
                             })
                         )}
                         {connectError && (
-                            <p className="border-2 border-pink-500/60 bg-pink-500/10 p-2 text-[0.7rem] leading-relaxed text-pink-300">
+                            <p className="rounded-xl border border-[#e2c4b4] bg-[#fbf1ea] p-3 text-xs leading-relaxed text-terracotta">
                                 {connectError.message}
                             </p>
                         )}

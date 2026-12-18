@@ -1,8 +1,6 @@
-import { BlendModes, type GameObjects, type Scene } from 'phaser';
+import type { GameObjects, Scene } from 'phaser';
 import { getSystems } from '../core/Game';
-import { flicker } from '../visual/effects';
 import { PALETTE } from '../visual/palette';
-import { TEX } from '../visual/TextureFactory';
 import type { Door, TownBuilding, TownDef } from './TownGenerator';
 
 const LABEL_DEPTH = 3000;
@@ -60,20 +58,14 @@ export class BuildingManager {
             physics.add.existing(body, true);
             this.solidBodies.push(body);
 
-            const glow = scene.add
-                .image(building.x, building.y - building.h / 2 - 6, TEX.neonGlow)
-                .setScale(building.w / 64, 1.4)
-                .setBlendMode(BlendModes.ADD)
-                .setAlpha(0.7)
-                .setDepth(frontDepth + 1);
-            flicker(scene, glow, 0.4, 0.85);
-
             if (building.label !== null) {
                 scene.add
                     .text(building.x, building.y - building.h / 2 - 28, building.label, {
                         fontFamily: 'monospace',
                         fontSize: '14px',
-                        color: PALETTE.textNeon,
+                        color: PALETTE.textLabel,
+                        backgroundColor: PALETTE.signBg,
+                        padding: { left: 8, right: 8, top: 4, bottom: 4 },
                     })
                     .setOrigin(0.5)
                     .setDepth(LABEL_DEPTH);
@@ -83,12 +75,11 @@ export class BuildingManager {
                 const pos = doorPosition(building.door);
                 const horizontal = building.door.side === 'E' || building.door.side === 'W';
                 const door = scene.add
-                    .rectangle(pos.x, pos.y, horizontal ? 40 : 26, horizontal ? 26 : 40, PALETTE.door)
-                    .setStrokeStyle(2, PALETTE.doorEdge)
-                    .setBlendMode(BlendModes.ADD)
-                    .setAlpha(0.5)
+                    .rectangle(pos.x, pos.y, horizontal ? 40 : 26, horizontal ? 26 : 40, PALETTE.doorMarker)
+                    .setStrokeStyle(2, PALETTE.doorMarkerEdge)
+                    .setAlpha(0.3)
                     .setDepth(frontDepth + 2);
-                scene.tweens.add({ targets: door, alpha: 0.28, duration: 600, yoyo: true, repeat: -1 });
+                scene.tweens.add({ targets: door, alpha: 0.55, duration: 1000, yoyo: true, repeat: -1 });
                 this.doors.push({
                     rect: door,
                     x: building.door.x,
