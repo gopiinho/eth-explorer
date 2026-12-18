@@ -1,10 +1,10 @@
 'use client';
 
 import { EventBus } from '@/game/core/EventBus';
-import type { NativeTransferParams, NativeTransferResult, Web3Request, Web3Result } from '@/game/core/web3';
+import type { NativeTransferResult, Web3Request, Web3Result } from '@/game/core/web3';
 import { normalizeWeb3Error } from './errors';
 
-export type RequestHandler = (params: NativeTransferParams) => Promise<NativeTransferResult> | NativeTransferResult;
+export type RequestHandler = (request: Web3Request) => Promise<NativeTransferResult> | NativeTransferResult;
 
 export interface RequestBusSession {
     register(type: Web3Request['type'], handler: RequestHandler): void;
@@ -57,7 +57,7 @@ function onWeb3Request(request: Web3Request) {
     session.inFlight.add(request.id);
     let result: ReturnType<RequestHandler>;
     try {
-        result = handler(request.params);
+        result = handler(request);
     } catch (error) {
         settle(session, { id: request.id, ok: false, error: normalizeWeb3Error(error) });
         return;

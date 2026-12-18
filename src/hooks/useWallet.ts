@@ -7,9 +7,14 @@ import { baseSepolia } from 'wagmi/chains';
 
 export function useWallet() {
     const { address, chain, isConnected, status } = useConnection();
-    const { mutate: connect, error: connectError, isPending, reset, variables } = useConnect();
-    const { mutate: disconnect } = useDisconnect();
-    const { mutate: switchChain, isPending: isSwitchingChain } = useSwitchChain();
+    const { mutate: connect, error: connectError, isPending, reset: resetConnect, variables } = useConnect();
+    const { mutate: disconnect, error: disconnectError, reset: resetDisconnect } = useDisconnect();
+    const {
+        mutate: switchChain,
+        isPending: isSwitchingChain,
+        error: switchError,
+        reset: resetSwitch,
+    } = useSwitchChain();
     const connectors = useConnectors();
 
     const shortAddress = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null;
@@ -23,7 +28,11 @@ export function useWallet() {
 
     const switchToBase = useCallback(() => switchChain({ chainId: baseSepolia.id }), [switchChain]);
 
-    const clearError = useCallback(() => reset(), [reset]);
+    const clearError = useCallback(() => {
+        resetConnect();
+        resetSwitch();
+        resetDisconnect();
+    }, [resetConnect, resetSwitch, resetDisconnect]);
 
     return {
         address,
@@ -39,6 +48,8 @@ export function useWallet() {
         pendingConnectorId,
         isSwitchingChain,
         connectError,
+        switchError,
+        disconnectError,
         clearError,
     };
 }

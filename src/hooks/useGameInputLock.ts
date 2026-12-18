@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { EventBus } from '@/game/core/EventBus';
 import type { InputLockEvent } from '@/game/core/web3';
 
 export function useGameInputLock(ownerId: string | null): void {
@@ -9,10 +8,24 @@ export function useGameInputLock(ownerId: string | null): void {
         if (ownerId === null) {
             return;
         }
-        const event: InputLockEvent = { ownerId };
-        EventBus.emit('game-input-lock', event);
+        let active = true;
+        let unlock: (() => void) | null = null;
+        void import('@/game/core/EventBus').then(({ EventBus }) => {
+            if (!active) {
+                return;
+            }
+            const lockEvent: InputLockEvent = { ownerId };
+            EventBus.emit('game-input-lock', lockEvent);
+            unlock = () => {
+                EventBus.emit('game-input-unlock', lockEvent);
+            };
+        });
         return () => {
-            EventBus.emit('game-input-unlock', event);
+            active = false;
+            if (unlock) {
+                unlock();
+                unlock = null;
+            }
         };
     }, [ownerId]);
 }

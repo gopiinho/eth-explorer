@@ -1,9 +1,11 @@
 'use client';
 
 import { PowerIcon, WalletIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useGameInputLock } from '@/hooks/useGameInputLock';
 import { useWallet } from '@/hooks/useWallet';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +15,11 @@ type WalletConnectProps = {
 
 function WalletConnect({ triggerClassName }: WalletConnectProps) {
     const [open, setOpen] = useState(false);
+    const pathname = usePathname();
+    const lockId = useId();
+    const isPlayRoute = pathname === '/play' || pathname.startsWith('/play/');
+    useGameInputLock(open && isPlayRoute ? `wallet-dialog-${lockId}` : null);
+
     const {
         address,
         shortAddress,
@@ -26,6 +33,8 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
         pendingConnectorId,
         isSwitchingChain,
         connectError,
+        switchError,
+        disconnectError,
         clearError,
     } = useWallet();
 
@@ -80,8 +89,11 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                                     onClick={switchToBase}
                                     disabled={isSwitchingChain}
                                 >
-                                    {isSwitchingChain ? 'Switching…' : `Switch to ${chain?.name ?? 'Base Sepolia'}`}
+                                    {isSwitchingChain ? 'Switching…' : 'Switch to Base Sepolia'}
                                 </Button>
+                                {switchError ? (
+                                    <p className="text-xs leading-relaxed text-terracotta">{switchError.message}</p>
+                                ) : null}
                             </div>
                         ) : (
                             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
@@ -97,6 +109,11 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                             <PowerIcon className="size-3.5" aria-hidden="true" />
                             Disconnect
                         </Button>
+                        {disconnectError ? (
+                            <p className="rounded-xl border border-[#e2c4b4] bg-[#fbf1ea] p-3 text-xs leading-relaxed text-terracotta">
+                                {disconnectError.message}
+                            </p>
+                        ) : null}
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2">
