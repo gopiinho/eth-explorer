@@ -69,10 +69,10 @@ const SHIFT_X = -1170;
 const SHIFT_Y = -670;
 
 export const LANDMARKS: { id: string; label: string; x: number; y: number; w: number; h: number; door: Door }[] = [
-    { id: 'bank', label: 'AAVE BANK', x: 2400, y: 1090, w: 420, h: 300, door: { x: 2400, y: 1240, side: 'S' } },
+    { id: 'bank', label: 'TOWN BANK', x: 2400, y: 1090, w: 420, h: 300, door: { x: 2400, y: 1240, side: 'S' } },
     {
         id: 'exchange',
-        label: 'LIDO VAULT',
+        label: 'TOWN EXCHANGE',
         x: 3100,
         y: 1800,
         w: 340,

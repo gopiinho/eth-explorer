@@ -35,7 +35,7 @@ const FURNITURE: Record<string, { defs: FurnitureDef[]; sign: string }> = {
             { x: ROOM_WIDTH / 2 - 130, y: 300, w: 70, h: 70 },
             { x: ROOM_WIDTH / 2 + 130, y: 300, w: 70, h: 70 },
         ],
-        sign: 'VAULT OF INTEREST',
+        sign: 'SEND ETH AT THE COUNTER',
     },
     exchange: {
         defs: [
@@ -43,7 +43,7 @@ const FURNITURE: Record<string, { defs: FurnitureDef[]; sign: string }> = {
             { x: ROOM_WIDTH / 2 - 140, y: 300, w: 80, h: 80 },
             { x: ROOM_WIDTH / 2 + 140, y: 300, w: 80, h: 80 },
         ],
-        sign: 'STAKING VAULT: ACTIVE',
+        sign: 'EXCHANGE: NOT OPEN YET',
     },
     home: {
         defs: [

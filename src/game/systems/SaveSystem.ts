@@ -1,34 +1,25 @@
-import type { GameState, SaveData } from '../core/GameState';
+import type { GameState, SaveDataV4 } from '../core/GameState';
 
 const SAVE_KEY = 'ethereum-town-save-v1';
 const AUTOSAVE_INTERVAL = 30;
-
-interface LegacySaveData {
-    version: 2;
-    seed: number;
-    spawnX: number | null;
-    spawnY: number | null;
-    tokens: number;
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
 }
 
-function parseSaveData(raw: unknown): SaveData | null {
+function parseSaveData(raw: unknown): SaveDataV4 | null {
     if (!isRecord(raw)) {
         return null;
     }
-    if (raw.version !== 3 && raw.version !== 2) {
+    if (raw.version !== 4 && raw.version !== 3 && raw.version !== 2) {
         return null;
     }
-    if (typeof raw.seed !== 'number') {
+    if (typeof raw.seed !== 'number' || !Number.isFinite(raw.seed)) {
         return null;
     }
-    const spawnX = typeof raw.spawnX === 'number' ? raw.spawnX : null;
-    const spawnY = typeof raw.spawnY === 'number' ? raw.spawnY : null;
-    const tokens = typeof raw.tokens === 'number' ? raw.tokens : Number.NaN;
-    return { version: 3, seed: raw.seed, spawnX, spawnY, tokens };
+    const spawnX = typeof raw.spawnX === 'number' && Number.isFinite(raw.spawnX) ? raw.spawnX : null;
+    const spawnY = typeof raw.spawnY === 'number' && Number.isFinite(raw.spawnY) ? raw.spawnY : null;
+    return { version: 4, seed: raw.seed, spawnX, spawnY };
 }
 
 export class SaveSystem {
@@ -40,23 +31,30 @@ export class SaveSystem {
     }
 
     load() {
+        let raw: string | null;
         try {
-            const raw = localStorage.getItem(SAVE_KEY);
-            if (!raw) {
-                return;
-            }
-            const data = parseSaveData(JSON.parse(raw) as LegacySaveData | SaveData);
-            if (!data) {
-                return;
-            }
-            this.state.applySaveData(data);
+            raw = localStorage.getItem(SAVE_KEY);
         } catch {
-            try {
-                localStorage.removeItem(SAVE_KEY);
-            } catch {
-                // storage unavailable — continue without persistence
-            }
+            return;
         }
+        if (!raw) {
+            return;
+        }
+
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(raw);
+        } catch {
+            this.removeStoredSave();
+            return;
+        }
+
+        const data = parseSaveData(parsed);
+        if (!data) {
+            this.removeStoredSave();
+            return;
+        }
+        this.state.applySaveData(data);
     }
 
     save() {
@@ -72,6 +70,14 @@ export class SaveSystem {
         if (this.autosaveTimer <= 0) {
             this.autosaveTimer = AUTOSAVE_INTERVAL;
             this.save();
+        }
+    }
+
+    private removeStoredSave() {
+        try {
+            localStorage.removeItem(SAVE_KEY);
+        } catch {
+            // storage unavailable — continue without persistence
         }
     }
 }

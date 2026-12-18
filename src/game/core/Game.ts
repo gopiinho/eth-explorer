@@ -4,7 +4,6 @@ import { InteriorScene } from '../scenes/InteriorScene';
 import { PreloadScene } from '../scenes/PreloadScene';
 import { UIScene } from '../scenes/UIScene';
 import { WorldScene } from '../scenes/WorldScene';
-import { EconomySystem } from '../systems/EconomySystem';
 import { InteractionSystem } from '../systems/InteractionSystem';
 import { ProtocolSystem } from '../systems/ProtocolSystem';
 import { SaveSystem } from '../systems/SaveSystem';
@@ -13,7 +12,6 @@ import { GameState } from './GameState';
 export interface GameSystems {
     state: GameState;
     save: SaveSystem;
-    economy: EconomySystem;
     interaction: InteractionSystem;
     protocol: ProtocolSystem;
 }
@@ -57,7 +55,6 @@ const StartGame = (parent: string) => {
     systems = {
         state,
         save,
-        economy: new EconomySystem(state),
         interaction: new InteractionSystem(),
         protocol: new ProtocolSystem(),
     };
