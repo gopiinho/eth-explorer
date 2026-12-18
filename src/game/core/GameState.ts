@@ -9,6 +9,8 @@ export class GameState {
     seed: number;
     spawnX: number | null = null;
     spawnY: number | null = null;
+    inputLocked = false;
+    inputLockOwner: string | null = null;
 
     constructor(seed: number) {
         this.seed = seed;

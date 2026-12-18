@@ -56,7 +56,7 @@ const StartGame = (parent: string) => {
         state,
         save,
         interaction: new InteractionSystem(),
-        protocol: new ProtocolSystem(),
+        protocol: new ProtocolSystem(state),
     };
     systems = gameSystems;
 
