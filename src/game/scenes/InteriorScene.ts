@@ -1,7 +1,6 @@
 import { Input, Scene } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
-import type { AaveRate, LidoRate } from '../core/web3';
 import { INTERIOR_NPCS } from '../data/npcs';
 import { NPC } from '../entities/NPC';
 import { Player, type PlayerInput } from '../entities/Player';
@@ -154,7 +153,6 @@ export class InteriorScene extends Scene {
                 pos: npc.pos,
                 onInteract: () => {
                     systems.interaction.showDialogue(npc.lines, npc.pos);
-                    this.fireStaffProtocolRead();
                 },
             });
         }
@@ -203,21 +201,6 @@ export class InteriorScene extends Scene {
 
     private onSceneShutdown() {
         getSystems().interaction.clear();
-    }
-
-    private fireStaffProtocolRead() {
-        const systems = getSystems();
-        if (this.buildingId === 'bank') {
-            systems.protocol.request<AaveRate>('aave:read-rate', {}, { kind: 'read' }).then(
-                (rate) => EventBus.emit('world-notice', `AAVE RATE · SUPPLY ${rate.supplyApy.toFixed(2)}%`),
-                () => EventBus.emit('world-notice', 'AAVE RATE UNAVAILABLE'),
-            );
-        } else if (this.buildingId === 'exchange') {
-            systems.protocol.request<LidoRate>('lido:read-rate', {}, { kind: 'read' }).then(
-                (rate) => EventBus.emit('world-notice', `LIDO RATE · 1 stETH = ${rate.ethPerStEth.toFixed(4)} ETH`),
-                () => EventBus.emit('world-notice', 'LIDO RATE UNAVAILABLE'),
-            );
-        }
     }
 
     private readInput(): PlayerInput & { interact: boolean } {
