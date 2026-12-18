@@ -1,5 +1,5 @@
 import { EventBus } from '../core/EventBus';
-import type { Web3Request, Web3Result } from '../core/web3';
+import type { Web3Error, Web3Request, Web3Result } from '../core/web3';
 
 export type ProtocolRequestKind = 'read' | 'tx';
 
@@ -16,15 +16,24 @@ interface PendingRequest {
     kind: ProtocolRequestKind;
     deadline: number;
     resolve: (result: Web3Result) => void;
-    reject: (error: { code: string; message: string }) => void;
+    reject: (error: Web3Error) => void;
 }
 
 const DEFAULT_READ_TIMEOUT_MS = 20_000;
 const DEFAULT_TX_TIMEOUT_MS = 120_000;
 
+function createInstancePrefix(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export class ProtocolSystem {
     private pending = new Map<string, PendingRequest>();
     private sequence = 0;
+    private destroyed = false;
+    private readonly instancePrefix = createInstancePrefix();
 
     constructor() {
         EventBus.on('web3-result', this.onResult, this);
@@ -35,9 +44,12 @@ export class ProtocolSystem {
         params?: Record<string, unknown>,
         options: ProtocolRequestOptions = {},
     ): Promise<T> {
+        if (this.destroyed) {
+            return Promise.reject({ code: 'CANCELLED', message: 'Protocol system destroyed' });
+        }
         const kind = options.kind ?? 'read';
         const timeoutMs = options.timeoutMs ?? (kind === 'tx' ? DEFAULT_TX_TIMEOUT_MS : DEFAULT_READ_TIMEOUT_MS);
-        const id = `wb3-${++this.sequence}`;
+        const id = `wb3-${this.instancePrefix}-${++this.sequence}`;
         const label = options.label ?? type;
 
         return new Promise<T>((resolve, reject) => {
@@ -62,7 +74,7 @@ export class ProtocolSystem {
         for (const [id, pending] of this.pending) {
             if (now > pending.deadline) {
                 this.pending.delete(id);
-                const error = { code: 'TIMEOUT', message: `Web3 request "${pending.type}" timed out` };
+                const error: Web3Error = { code: 'TIMEOUT', message: `Web3 request "${pending.type}" timed out` };
                 if (pending.kind === 'tx') {
                     EventBus.emit('tx-failed', { id, type: pending.type, label: pending.label, error });
                 }
@@ -83,9 +95,23 @@ export class ProtocolSystem {
         }
     }
 
+    destroy() {
+        if (this.destroyed) {
+            return;
+        }
+        this.destroyed = true;
+        EventBus.off('web3-result', this.onResult, this);
+        this.cancelAll();
+    }
+
     private onResult(result: Web3Result) {
+        if (this.destroyed) {
+            return;
+        }
         const pending = this.pending.get(result.id);
-        if (!pending) return;
+        if (!pending) {
+            return;
+        }
         this.pending.delete(result.id);
         if (pending.kind === 'tx') {
             if (result.ok) {

@@ -185,6 +185,7 @@ export class InteriorScene extends Scene {
             : {};
 
         this.events.once('shutdown', this.onSceneShutdown, this);
+        this.events.once('destroy', this.onSceneShutdown, this);
 
         EventBus.emit('current-scene-ready', this);
     }
@@ -200,6 +201,8 @@ export class InteriorScene extends Scene {
     }
 
     private onSceneShutdown() {
+        this.events.off('shutdown', this.onSceneShutdown, this);
+        this.events.off('destroy', this.onSceneShutdown, this);
         getSystems().interaction.clear();
     }
 

@@ -37,7 +37,11 @@ export class InteractionSystem {
         this.targets.clear();
         this.current = null;
         this.lastPrompt = undefined;
+        this.dialogueLines = [];
+        this.dialogueIndex = 0;
+        this.dialogueSource = null;
         EventBus.emit('interaction-prompt', null);
+        EventBus.emit('dialogue-hide');
     }
 
     isDialogueOpen(): boolean {

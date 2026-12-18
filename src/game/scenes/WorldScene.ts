@@ -97,6 +97,7 @@ export class WorldScene extends Scene {
             : {};
 
         this.events.once('shutdown', this.onSceneShutdown, this);
+        this.events.once('destroy', this.onSceneShutdown, this);
 
         this.currentDistrict = '';
         EventBus.emit('district-changed', {
@@ -118,6 +119,8 @@ export class WorldScene extends Scene {
     }
 
     private onSceneShutdown() {
+        this.events.off('shutdown', this.onSceneShutdown, this);
+        this.events.off('destroy', this.onSceneShutdown, this);
         getSystems().interaction.clear();
     }
 

@@ -13,44 +13,47 @@ interface IProps {
     currentActiveScene?: (scene_instance: Phaser.Scene) => void;
 }
 
+function assignRef(
+    ref: React.ForwardedRef<IRefPhaserGame>,
+    value: { game: Phaser.Game | null; scene: Phaser.Scene | null } | null,
+) {
+    if (typeof ref === 'function') {
+        ref(value);
+    } else if (ref) {
+        ref.current = value;
+    }
+}
+
 export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame({ currentActiveScene }, ref) {
     const game = useRef<Phaser.Game | null>(null);
 
     useLayoutEffect(() => {
         if (game.current === null) {
-            game.current = StartGame('game-container');
-
-            if (typeof ref === 'function') {
-                ref({ game: game.current, scene: null });
-            } else if (ref) {
-                ref.current = { game: game.current, scene: null };
-            }
+            const instance = StartGame('game-container');
+            game.current = instance;
+            assignRef(ref, { game: instance, scene: null });
         }
 
         return () => {
-            if (game.current) {
-                game.current.destroy(true);
-                if (game.current !== null) {
-                    game.current = null;
-                }
+            const instance = game.current;
+            game.current = null;
+            if (instance) {
+                instance.destroy(true);
             }
+            assignRef(ref, null);
         };
     }, [ref]);
 
     useEffect(() => {
-        EventBus.on('current-scene-ready', (scene_instance: Phaser.Scene) => {
+        const handleSceneReady = (scene_instance: Phaser.Scene) => {
             if (currentActiveScene && typeof currentActiveScene === 'function') {
                 currentActiveScene(scene_instance);
             }
-
-            if (typeof ref === 'function') {
-                ref({ game: game.current, scene: scene_instance });
-            } else if (ref) {
-                ref.current = { game: game.current, scene: scene_instance };
-            }
-        });
+            assignRef(ref, game.current ? { game: game.current, scene: scene_instance } : null);
+        };
+        EventBus.on('current-scene-ready', handleSceneReady);
         return () => {
-            EventBus.removeListener('current-scene-ready');
+            EventBus.off('current-scene-ready', handleSceneReady);
         };
     }, [currentActiveScene, ref]);
 

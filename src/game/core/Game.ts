@@ -52,14 +52,34 @@ const StartGame = (parent: string) => {
     const save = new SaveSystem(state);
     save.load();
     state.seed = WORLD_SEED;
-    systems = {
+    const gameSystems: GameSystems = {
         state,
         save,
         interaction: new InteractionSystem(),
         protocol: new ProtocolSystem(),
     };
-    const game = new PhaserGameClass({ ...config, parent });
-    window.addEventListener('pagehide', () => save.save());
+    systems = gameSystems;
+
+    const onPageHide = () => save.save();
+    window.addEventListener('pagehide', onPageHide);
+
+    const dispose = () => {
+        window.removeEventListener('pagehide', onPageHide);
+        gameSystems.protocol.destroy();
+        gameSystems.interaction.clear();
+        if (systems === gameSystems) {
+            systems = null;
+        }
+    };
+
+    let game: InstanceType<typeof PhaserGameClass>;
+    try {
+        game = new PhaserGameClass({ ...config, parent });
+    } catch (error) {
+        dispose();
+        throw error;
+    }
+    game.events.once('destroy', dispose);
     return game;
 };
 
