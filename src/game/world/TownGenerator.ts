@@ -23,7 +23,7 @@ export interface TownBuilding {
     color: number;
     roof: number | null;
     enterable: boolean;
-    door: Door | null;
+    door: Readonly<Door> | null;
     interiorId: string | null;
 }
 
@@ -68,7 +68,17 @@ const ROAD_SIZE = 80;
 const SHIFT_X = -1170;
 const SHIFT_Y = -670;
 
-export const LANDMARKS: { id: string; label: string; x: number; y: number; w: number; h: number; door: Door }[] = [
+export interface LandmarkDef {
+    readonly id: string;
+    readonly label: string;
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+    readonly door: Readonly<Door>;
+}
+
+const LANDMARK_DATA: LandmarkDef[] = [
     { id: 'bank', label: 'TOWN BANK', x: 2400, y: 1090, w: 420, h: 300, door: { x: 2400, y: 1240, side: 'S' } },
     {
         id: 'exchange',
@@ -83,14 +93,18 @@ export const LANDMARKS: { id: string; label: string; x: number; y: number; w: nu
     { id: 'home', label: 'YOUR HOME', x: 1700, y: 1800, w: 320, h: 260, door: { x: 1860, y: 1800, side: 'E' } },
 ];
 
-const LANDMARK_NPCS = [
+export const LANDMARKS: readonly LandmarkDef[] = Object.freeze(
+    LANDMARK_DATA.map((def) => Object.freeze({ ...def, door: Object.freeze({ ...def.door }) })),
+);
+
+const LANDMARK_NPCS: readonly { readonly x: number; readonly y: number }[] = [
     { x: 2400, y: 1280 },
     { x: 2890, y: 1800 },
     { x: 2400, y: 2330 },
-    { x: 1910, y: 1800 },
+    { x: 1900, y: 1910 },
 ];
 
-const PARK_RECTS: Rect[] = [
+const PARK_RECTS: readonly Rect[] = [
     { x: 2075, y: 1120, w: 180, h: 260 },
     { x: 2725, y: 1120, w: 180, h: 260 },
     { x: 2065, y: 2510, w: 180, h: 260 },
@@ -187,7 +201,9 @@ export function generateTown(seed: number): TownDef {
     const vehicleSpots: VehicleSpot[] = [];
     const parkingCandidates = roads.filter((road) => !usedRoads.has(road));
     for (let i = 0; i < 3 && parkingCandidates.length > 0; i++) {
-        const road = parkingCandidates[Math.floor(rng() * parkingCandidates.length)];
+        const candidateIndex = Math.floor(rng() * parkingCandidates.length);
+        const road = parkingCandidates[candidateIndex];
+        parkingCandidates.splice(candidateIndex, 1);
         if (road.w >= road.h) {
             const edge = rng() < 0.5 ? -1 : 1;
             vehicleSpots.push({

@@ -1,5 +1,5 @@
 import type { GameObjects, Scene } from 'phaser';
-import { getSystems } from '../core/Game';
+import type { InteractionSystem } from '../systems/InteractionSystem';
 import { PALETTE } from '../visual/palette';
 import type { Door, TownBuilding, TownDef } from './TownGenerator';
 
@@ -15,6 +15,7 @@ export interface DoorState {
 
 export interface BuildingManagerOptions {
     onEnter: (building: TownBuilding) => void;
+    interaction: InteractionSystem;
 }
 
 export function doorPosition(door: Door): { x: number; y: number } {
@@ -87,7 +88,7 @@ export class BuildingManager {
                     building,
                     door: building.door,
                 });
-                getSystems().interaction.register({
+                opts.interaction.register({
                     id: `door-${doorIndex}`,
                     kind: 'door',
                     label: `ENTER ${building.label ?? 'BUILDING'}`,

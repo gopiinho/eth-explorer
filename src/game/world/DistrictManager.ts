@@ -2,8 +2,6 @@ import { generateTown, type TownDef } from './TownGenerator';
 
 export type DistrictName = 'civic-plaza' | 'north' | 'south' | 'east' | 'west';
 
-const RING_BOUNDS = { x: 1960, y: 1300, w: 880, h: 880 };
-
 export class DistrictManager {
     readonly town: TownDef;
     readonly seed: number;
@@ -14,21 +12,22 @@ export class DistrictManager {
     }
 
     getDistrictOf(x: number, y: number): DistrictName {
-        const inPlaza =
-            x >= RING_BOUNDS.x - RING_BOUNDS.w / 2 &&
-            x <= RING_BOUNDS.x + RING_BOUNDS.w / 2 &&
-            y >= RING_BOUNDS.y - RING_BOUNDS.h / 2 &&
-            y <= RING_BOUNDS.y + RING_BOUNDS.h / 2;
+        const bounds = this.town.plaza;
+        const left = bounds.x - bounds.w / 2;
+        const right = bounds.x + bounds.w / 2;
+        const top = bounds.y - bounds.h / 2;
+        const bottom = bounds.y + bounds.h / 2;
+        const inPlaza = x >= left && x <= right && y >= top && y <= bottom;
         if (inPlaza) {
             return 'civic-plaza';
         }
-        if (y < RING_BOUNDS.y - RING_BOUNDS.h / 2) {
+        if (y < top) {
             return 'north';
         }
-        if (y > RING_BOUNDS.y + RING_BOUNDS.h / 2) {
+        if (y > bottom) {
             return 'south';
         }
-        if (x < RING_BOUNDS.x - RING_BOUNDS.w / 2) {
+        if (x < left) {
             return 'west';
         }
         return 'east';

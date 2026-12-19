@@ -41,11 +41,14 @@ export class WorldScene extends Scene {
         this.map = new MapManager(this, town);
         this.buildings = new BuildingManager(this, town, {
             onEnter: (building) => this.enterBuilding(building),
+            interaction: systems.interaction,
         });
         this.solids.push(...this.map.walls, ...this.buildings.solidBodies);
 
         for (const spot of town.vehicleSpots) {
-            this.vehicles.push(new Vehicle(this, spot));
+            const vehicle = new Vehicle(this, spot);
+            this.vehicles.push(vehicle);
+            this.solids.push(vehicle.sprite);
         }
 
         const npcSolids = this.npcs.map((npc) => npc.sprite);

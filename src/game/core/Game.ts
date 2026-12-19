@@ -7,6 +7,7 @@ import { WorldScene } from '../scenes/WorldScene';
 import { InteractionSystem } from '../systems/InteractionSystem';
 import { ProtocolSystem } from '../systems/ProtocolSystem';
 import { SaveSystem } from '../systems/SaveSystem';
+import { WORLD_SEED } from '../world/constants';
 import { GameState } from './GameState';
 
 export interface GameSystems {
@@ -15,8 +16,6 @@ export interface GameSystems {
     interaction: InteractionSystem;
     protocol: ProtocolSystem;
 }
-
-const WORLD_SEED = 1337;
 
 let systems: GameSystems | null = null;
 
