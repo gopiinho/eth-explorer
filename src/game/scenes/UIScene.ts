@@ -1,8 +1,42 @@
 import { type GameObjects, Scene, Scenes } from 'phaser';
 import { EventBus } from '../core/EventBus';
 import { getSystems } from '../core/Game';
+import type { Web3Error } from '../core/web3';
 
 const FONT = 'monospace';
+
+const FAILED_NOTICES: Record<string, string> = {
+    USER_CANCELLED: 'TRANSFER CANCELLED',
+    USER_REJECTED: 'SEND REJECTED',
+    INSUFFICIENT_FUNDS: 'INSUFFICIENT FUNDS',
+    TX_SUBMIT_FAILED: 'TRANSACTION FAILED BEFORE SUBMISSION',
+    SUBMISSION_UNKNOWN: 'SUBMISSION UNKNOWN — CHECK WALLET',
+    TX_REVERTED: 'TRANSACTION REVERTED',
+    TX_REPLACED: 'TRANSFER REPLACED — ORIGINAL NOT CONFIRMED',
+    TX_CANCELLED: 'TRANSFER CANCELLED IN WALLET',
+    CONFIRMATION_MISMATCH: 'CONFIRMATION MISMATCH — CHECK EXPLORER',
+    RECEIPT_ERROR: 'CONFIRMATION UNKNOWN — CHECK EXPLORER',
+    FLOW_BUSY: 'TRANSFER ALREADY IN PROGRESS',
+    CANCELLED: 'TRANSFER CANCELLED',
+};
+
+interface TxPendingNotice {
+    label: string;
+}
+
+interface TxDelayedNotice {
+    label: string;
+    reason: 'timeout' | 'disconnect';
+}
+
+interface TxConfirmedNotice {
+    label: string;
+}
+
+interface TxFailedNotice {
+    label: string;
+    error: Web3Error;
+}
 
 export class UIScene extends Scene {
     private prompt!: GameObjects.Text;
@@ -80,6 +114,8 @@ export class UIScene extends Scene {
         EventBus.on('dialogue-hide', this.onDialogueHide, this);
         EventBus.on('district-changed', this.onDistrictChanged, this);
         EventBus.on('world-notice', this.onWorldNotice, this);
+        EventBus.on('tx-pending', this.onTxPending, this);
+        EventBus.on('tx-delayed', this.onTxDelayed, this);
         EventBus.on('tx-confirmed', this.onTxConfirmed, this);
         EventBus.on('tx-failed', this.onTxFailed, this);
 
@@ -90,6 +126,8 @@ export class UIScene extends Scene {
             EventBus.off('dialogue-hide', this.onDialogueHide, this);
             EventBus.off('district-changed', this.onDistrictChanged, this);
             EventBus.off('world-notice', this.onWorldNotice, this);
+            EventBus.off('tx-pending', this.onTxPending, this);
+            EventBus.off('tx-delayed', this.onTxDelayed, this);
             EventBus.off('tx-confirmed', this.onTxConfirmed, this);
             EventBus.off('tx-failed', this.onTxFailed, this);
         };
@@ -155,11 +193,23 @@ export class UIScene extends Scene {
         this.noticeUntil = this.time.now + 4500;
     }
 
-    private onTxConfirmed({ label }: { label: string }) {
+    private onTxPending({ label }: TxPendingNotice) {
+        this.onWorldNotice(`TRANSACTION PENDING · ${label.toUpperCase()}`);
+    }
+
+    private onTxDelayed({ reason }: TxDelayedNotice) {
+        this.onWorldNotice(
+            reason === 'timeout'
+                ? 'CONFIRMATION DELAYED · STILL WATCHING'
+                : 'WALLET DISCONNECTED · CONFIRMATION CONTINUES',
+        );
+    }
+
+    private onTxConfirmed({ label }: TxConfirmedNotice) {
         this.onWorldNotice(`TRANSACTION CONFIRMED · ${label.toUpperCase()}`);
     }
 
-    private onTxFailed() {
-        this.onWorldNotice('TRANSACTION FAILED');
+    private onTxFailed({ label, error }: TxFailedNotice) {
+        this.onWorldNotice(FAILED_NOTICES[error?.code ?? ''] ?? `TRANSACTION FAILED · ${label.toUpperCase()}`);
     }
 }

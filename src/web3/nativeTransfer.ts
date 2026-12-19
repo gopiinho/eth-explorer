@@ -11,7 +11,7 @@ import {
     type Transport,
 } from 'viem';
 import { getTransaction, getTransactionReceipt } from 'viem/actions';
-import { baseSepolia } from 'viem/chains';
+import { sepolia } from 'viem/chains';
 import type { NativeTransferResult, Web3Error } from '@/game/core/web3';
 
 export type TransferClient = Client<Transport, Chain | undefined>;
@@ -63,6 +63,7 @@ const ALLOWED_TRANSACTION_KEYS = new Set([
     'blockNumber',
     'transactionIndex',
     'blockTimestamp',
+    'blockTimestampMs',
     'v',
     'r',
     's',
@@ -162,7 +163,7 @@ function hasUnsupportedEffectFields(transaction: Transaction): boolean {
 
 function transactionMatchesIntent(intent: TransferIntent, transaction: Transaction): boolean {
     const record = transaction as unknown as Record<string, unknown>;
-    if (intent.chainId !== baseSepolia.id) {
+    if (intent.chainId !== sepolia.id) {
         return false;
     }
     if (record.chainId !== intent.chainId) {
@@ -225,7 +226,7 @@ function buildSuccessResult(
         status: 'success',
         originalHash,
         hash: receipt.transactionHash,
-        chainId: baseSepolia.id,
+        chainId: sepolia.id,
         from: typeof record.from === 'string' ? record.from : intent.from,
         to: typeof record.to === 'string' ? record.to : intent.to,
         valueWei: (typeof record.value === 'bigint' ? record.value : intent.value).toString(),
@@ -256,7 +257,7 @@ export function validateTransferInput(recipient: string, amountEth: string): Tra
 }
 
 export function createTransferIntent(from: Address, to: Address, value: bigint): TransferIntent {
-    return { from, to, value, input: '0x', chainId: baseSepolia.id };
+    return { from, to, value, input: '0x', chainId: sepolia.id };
 }
 
 export async function tryGetTransactionReceipt(client: TransferClient, hash: Hash): Promise<TransactionReceipt | null> {
@@ -284,7 +285,7 @@ export async function verifyMinedTransfer(
             retryable: false,
             originalHash,
             hash: receiptHash,
-            chainId: baseSepolia.id,
+            chainId: sepolia.id,
         },
     });
 
@@ -292,15 +293,15 @@ export async function verifyMinedTransfer(
         ok: false,
         error: {
             code: 'RECEIPT_ERROR',
-            message: 'Could not verify the transaction receipt on Base Sepolia.',
+            message: 'Could not verify the transaction receipt on Ethereum Sepolia.',
             retryable: false,
             originalHash,
             hash: receiptHash,
-            chainId: baseSepolia.id,
+            chainId: sepolia.id,
         },
     });
 
-    if (intent.chainId !== baseSepolia.id || (receiptChainId !== undefined && receiptChainId !== baseSepolia.id)) {
+    if (intent.chainId !== sepolia.id || (receiptChainId !== undefined && receiptChainId !== sepolia.id)) {
         return mismatch();
     }
 
@@ -322,11 +323,11 @@ export async function verifyMinedTransfer(
         ok: false,
         error: {
             code: 'TX_REVERTED',
-            message: 'Transaction reverted on Base Sepolia.',
+            message: 'Transaction reverted on Ethereum Sepolia.',
             retryable: false,
             originalHash,
             hash: receiptHash,
-            chainId: baseSepolia.id,
+            chainId: sepolia.id,
         },
     });
 
@@ -341,7 +342,7 @@ export async function verifyMinedTransfer(
             retryable: false,
             originalHash,
             hash: receiptHash,
-            chainId: baseSepolia.id,
+            chainId: sepolia.id,
         },
     });
 

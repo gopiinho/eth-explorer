@@ -1,11 +1,11 @@
 import { createConfig, http, injected } from 'wagmi';
-import { baseSepolia } from 'wagmi/chains';
+import { sepolia } from 'wagmi/chains';
 
 export const wagmiConfig = createConfig({
-    chains: [baseSepolia],
+    chains: [sepolia],
     connectors: [injected()],
     transports: {
-        [baseSepolia.id]: http(),
+        [sepolia.id]: http(),
     },
     ssr: true,
 });

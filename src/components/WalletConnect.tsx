@@ -29,7 +29,7 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
         connectors,
         connectTo,
         disconnect,
-        switchToBase,
+        switchToSepolia,
         pendingConnectorId,
         isSwitchingChain,
         connectError,
@@ -81,15 +81,15 @@ function WalletConnect({ triggerClassName }: WalletConnectProps) {
                         {isWrongNetwork ? (
                             <div className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
                                 <span className="text-xs leading-relaxed font-medium text-amber-800">
-                                    Wrong network — switch to Base Sepolia to continue.
+                                    Wrong network — switch to Ethereum Sepolia to continue.
                                 </span>
                                 <Button
                                     variant="ghost"
                                     className="cursor-pointer justify-start rounded-lg border border-amber-400 bg-amber-100/60 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100 hover:text-amber-900"
-                                    onClick={switchToBase}
+                                    onClick={switchToSepolia}
                                     disabled={isSwitchingChain}
                                 >
-                                    {isSwitchingChain ? 'Switching…' : 'Switch to Base Sepolia'}
+                                    {isSwitchingChain ? 'Switching…' : 'Switch to Ethereum Sepolia'}
                                 </Button>
                                 {switchError ? (
                                     <p className="text-xs leading-relaxed text-terracotta">{switchError.message}</p>

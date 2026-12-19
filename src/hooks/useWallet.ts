@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import type { Connector } from 'wagmi';
 import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from 'wagmi';
-import { baseSepolia } from 'wagmi/chains';
+import { sepolia } from 'wagmi/chains';
 
 export function useWallet() {
     const { address, chain, isConnected, status } = useConnection();
@@ -18,7 +18,7 @@ export function useWallet() {
     const connectors = useConnectors();
 
     const shortAddress = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null;
-    const isWrongNetwork = isConnected && chain?.id !== baseSepolia.id;
+    const isWrongNetwork = isConnected && chain?.id !== sepolia.id;
     const pendingConnectorId = useMemo(() => {
         if (!isPending || !variables?.connector) return null;
         return 'uid' in variables.connector ? variables.connector.uid : null;
@@ -26,7 +26,7 @@ export function useWallet() {
 
     const connectTo = useCallback((connector: Connector) => connect({ connector }), [connect]);
 
-    const switchToBase = useCallback(() => switchChain({ chainId: baseSepolia.id }), [switchChain]);
+    const switchToSepolia = useCallback(() => switchChain({ chainId: sepolia.id }), [switchChain]);
 
     const clearError = useCallback(() => {
         resetConnect();
@@ -44,7 +44,7 @@ export function useWallet() {
         connectors,
         connectTo,
         disconnect,
-        switchToBase,
+        switchToSepolia,
         pendingConnectorId,
         isSwitchingChain,
         connectError,

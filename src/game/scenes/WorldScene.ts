@@ -22,7 +22,7 @@ export class WorldScene extends Scene {
     private npcs: NPC[] = [];
     private vehicles: Vehicle[] = [];
     private solids: GameObjects.GameObject[] = [];
-    private keys!: Record<string, Input.Keyboard.Key>;
+    private keys: Record<string, Input.Keyboard.Key> | null = null;
     private currentDistrict = '';
 
     constructor() {
@@ -94,7 +94,7 @@ export class WorldScene extends Scene {
         const keyboard = this.input.keyboard;
         this.keys = keyboard
             ? (keyboard.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,E,SPACE') as Record<string, Input.Keyboard.Key>)
-            : {};
+            : null;
 
         this.events.once('shutdown', this.onSceneShutdown, this);
         this.events.once('destroy', this.onSceneShutdown, this);
@@ -109,7 +109,7 @@ export class WorldScene extends Scene {
 
     update(_time: number, _delta: number) {
         const systems = getSystems();
-        const input = this.readInput();
+        const input = this.readInput(systems.state.inputLocked);
         this.player.update(input);
         for (const npc of this.npcs) {
             npc.update();
@@ -124,15 +124,21 @@ export class WorldScene extends Scene {
         getSystems().interaction.clear();
     }
 
-    private readInput(): PlayerInput & { interact: boolean } {
+    private readInput(locked: boolean): PlayerInput & { interact: boolean } {
+        if (locked) {
+            return { dx: 0, dy: 0, interact: false };
+        }
         const keys = this.keys;
+        if (!keys) {
+            return { dx: 0, dy: 0, interact: false };
+        }
         let dx = 0;
         let dy = 0;
         if (keys.A.isDown || keys.LEFT.isDown) dx -= 1;
         if (keys.D.isDown || keys.RIGHT.isDown) dx += 1;
         if (keys.W.isDown || keys.UP.isDown) dy -= 1;
         if (keys.S.isDown || keys.DOWN.isDown) dy += 1;
-        const interact = Input.Keyboard.JustDown(this.keys.E) || Input.Keyboard.JustDown(this.keys.SPACE);
+        const interact = Input.Keyboard.JustDown(keys.E) || Input.Keyboard.JustDown(keys.SPACE);
         return { dx, dy, interact };
     }
 

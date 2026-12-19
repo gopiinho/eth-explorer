@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Hash, ReplacementReturnType, TransactionReceipt } from 'viem';
-import { baseSepolia } from 'viem/chains';
+import { sepolia } from 'viem/chains';
 import { useConfig, useConnection, useSendTransaction, useWaitForTransactionReceipt } from 'wagmi';
 import { EventBus } from '@/game/core/EventBus';
 import type {
@@ -210,7 +210,7 @@ export function useEthTransfer(): EthTransferHook {
     const { address, chain, isConnected } = useConnection();
     const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
-    const isWrongNetwork = isConnected && chain?.id !== baseSepolia.id;
+    const isWrongNetwork = isConnected && chain?.id !== sepolia.id;
     const flowRef = useRef<ActiveFlow | null>(null);
     const configRef = useRef(config);
     const queryClientRef = useRef(queryClient);
@@ -310,7 +310,7 @@ export function useEthTransfer(): EthTransferHook {
                     type: 'eth:send',
                     phase: 'confirmation-timeout',
                     hash: pendingHash,
-                    chainId: baseSepolia.id,
+                    chainId: sepolia.id,
                 } satisfies Web3Progress);
             }, SLOW_CONFIRMATION_MS);
         },
@@ -325,7 +325,7 @@ export function useEthTransfer(): EthTransferHook {
             active.originalHash = hash;
             active.latestHash = hash;
             active.phase = 'confirming';
-            active.chainId = baseSepolia.id;
+            active.chainId = sepolia.id;
             startSlowTimer(active);
             publish();
             EventBus.emit('web3-progress', {
@@ -333,7 +333,7 @@ export function useEthTransfer(): EthTransferHook {
                 type: 'eth:send',
                 phase: 'submitted',
                 hash,
-                chainId: baseSepolia.id,
+                chainId: sepolia.id,
             } satisfies Web3Progress);
         },
         [publish, startSlowTimer],
@@ -362,7 +362,7 @@ export function useEthTransfer(): EthTransferHook {
 
             let verification: Awaited<ReturnType<typeof verifyMinedTransfer>>;
             try {
-                const client = configRef.current.getClient({ chainId: baseSepolia.id });
+                const client = configRef.current.getClient({ chainId: sepolia.id });
                 verification = await verifyMinedTransfer(client, {
                     intent: active.intent,
                     receipt,
@@ -374,11 +374,11 @@ export function useEthTransfer(): EthTransferHook {
                     ok: false,
                     error: {
                         code: 'RECEIPT_ERROR',
-                        message: 'Could not verify the transaction receipt on Base Sepolia.',
+                        message: 'Could not verify the transaction receipt on Ethereum Sepolia.',
                         retryable: false,
                         originalHash: active.originalHash,
                         hash: active.latestHash ?? active.originalHash,
-                        chainId: baseSepolia.id,
+                        chainId: sepolia.id,
                     },
                 };
             }
@@ -428,7 +428,7 @@ export function useEthTransfer(): EthTransferHook {
                     submissionStarted: false,
                     result: null,
                     error: null,
-                    chainId: baseSepolia.id,
+                    chainId: sepolia.id,
                 };
                 flowRef.current = active;
                 publish();
@@ -444,7 +444,7 @@ export function useEthTransfer(): EthTransferHook {
                 return;
             }
             const wallet = walletRef.current;
-            if (!wallet.isConnected || !wallet.address || wallet.chainId !== baseSepolia.id) {
+            if (!wallet.isConnected || !wallet.address || wallet.chainId !== sepolia.id) {
                 return;
             }
             const parsed = validateTransferInput(recipient, amountEth);
@@ -463,7 +463,7 @@ export function useEthTransfer(): EthTransferHook {
                     account: intent.from,
                     to: intent.to,
                     value: intent.value,
-                    chainId: baseSepolia.id,
+                    chainId: sepolia.id,
                 });
             } catch (error) {
                 handleSubmissionFailure(active, error);
@@ -534,7 +534,7 @@ export function useEthTransfer(): EthTransferHook {
 
     const { data: watcherData, error: watcherError } = useWaitForTransactionReceipt({
         hash: watchHash,
-        chainId: baseSepolia.id,
+        chainId: sepolia.id,
         timeout: 0,
         onReplaced,
         query: { enabled: Boolean(watchHash) },
@@ -568,7 +568,7 @@ export function useEthTransfer(): EthTransferHook {
             let receipt: TransactionReceipt | null = active.replacement?.transactionReceipt ?? null;
             if (!receipt) {
                 try {
-                    const client = configRef.current.getClient({ chainId: baseSepolia.id });
+                    const client = configRef.current.getClient({ chainId: sepolia.id });
                     receipt = await tryGetTransactionReceipt(client, latestHash);
                 } catch {
                     receipt = null;
@@ -580,11 +580,11 @@ export function useEthTransfer(): EthTransferHook {
             if (!receipt) {
                 finalizeFailure(active, {
                     code: 'RECEIPT_ERROR',
-                    message: 'Could not verify the transaction receipt on Base Sepolia.',
+                    message: 'Could not verify the transaction receipt on Ethereum Sepolia.',
                     retryable: false,
                     originalHash,
                     hash: latestHash,
-                    chainId: baseSepolia.id,
+                    chainId: sepolia.id,
                 });
                 return;
             }
@@ -610,7 +610,7 @@ export function useEthTransfer(): EthTransferHook {
             type: 'eth:send',
             phase: 'wallet-disconnected',
             hash,
-            chainId: baseSepolia.id,
+            chainId: sepolia.id,
         } satisfies Web3Progress);
     }, [isConnected]);
 

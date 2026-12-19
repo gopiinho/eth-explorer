@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { formatEther, formatUnits } from 'viem';
-import { baseSepolia } from 'viem/chains';
+import { sepolia } from 'viem/chains';
 import { useBalance } from 'wagmi';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,30 +35,30 @@ function shortHash(hash: string): string {
 }
 
 function txExplorerUrl(hash: string): string {
-    return `https://sepolia.basescan.org/tx/${hash}`;
+    return `https://sepolia.etherscan.io/tx/${hash}`;
 }
 
 function panelCopy(flow: EthTransferFlow): { title: string; description: string } {
     switch (flow.phase) {
         case 'connecting':
-            return { title: 'Send ETH', description: 'Connect a wallet to send ETH on Base Sepolia.' };
+            return { title: 'Send ETH', description: 'Connect a wallet to send ETH on Ethereum Sepolia.' };
         case 'switching-chain':
-            return { title: 'Switch Network', description: 'Your wallet needs to be on Base Sepolia to send ETH.' };
+            return { title: 'Switch Network', description: 'Your wallet needs to be on Ethereum Sepolia to send ETH.' };
         case 'awaiting-wallet':
             return { title: 'Confirm in Wallet', description: 'Approve or reject the transfer in your wallet.' };
         case 'confirming':
             return {
                 title: 'Sending ETH',
-                description: 'Waiting for the transaction to be confirmed on Base Sepolia.',
+                description: 'Waiting for the transaction to be confirmed on Ethereum Sepolia.',
             };
         case 'succeeded':
-            return { title: 'Transfer Confirmed', description: 'Your transfer was confirmed on Base Sepolia.' };
+            return { title: 'Transfer Confirmed', description: 'Your transfer was confirmed on Ethereum Sepolia.' };
         case 'failed':
             return { title: 'Transfer Failed', description: 'The transfer did not complete.' };
         case 'cancelled':
             return { title: 'Transfer Cancelled', description: 'The transfer was cancelled before submission.' };
         default:
-            return { title: 'Send ETH', description: 'Send native ETH to an address on Base Sepolia.' };
+            return { title: 'Send ETH', description: 'Send native ETH to an address on Ethereum Sepolia.' };
     }
 }
 
@@ -91,9 +91,9 @@ function TransferLinks({ flow }: { flow: EthTransferFlow }) {
         entries.push({ hash: original, label: 'Original tx' });
         entries.push({ hash: latest, label: 'Final tx' });
     } else if (original) {
-        entries.push({ hash: original, label: 'View on BaseScan' });
+        entries.push({ hash: original, label: 'View on Etherscan' });
     } else if (latest) {
-        entries.push({ hash: latest, label: 'View on BaseScan' });
+        entries.push({ hash: latest, label: 'View on Etherscan' });
     }
 
     if (entries.length === 0) {
@@ -126,7 +126,7 @@ function OutcomeDetails({ flow }: { flow: EthTransferFlow }) {
             <span className={`text-xs font-semibold ${detailClass}`}>{outcomeTitle(flow)}</span>
             {flow.phase === 'succeeded' && flow.result ? (
                 <span className="text-xs leading-relaxed text-bark">
-                    Sent {formatEther(BigInt(flow.result.valueWei))} ETH on Base Sepolia.
+                    Sent {formatEther(BigInt(flow.result.valueWei))} ETH on Ethereum Sepolia.
                     {flow.result.replacement === 'repriced'
                         ? ' The original transaction was replaced with a fee-only repricing.'
                         : ''}
@@ -177,7 +177,7 @@ export function TransferStatusCard({ transfer, flow }: SendEthPanelProps) {
             <span className="text-xs leading-relaxed text-bark">
                 {flow.phase === 'awaiting-wallet'
                     ? 'Your transfer is waiting for wallet confirmation.'
-                    : 'Your transfer was submitted and is waiting for confirmation on Base Sepolia.'}
+                    : 'Your transfer was submitted and is waiting for confirmation on Ethereum Sepolia.'}
             </span>
             {flow.replacementDetected && (
                 <span className="text-xs leading-relaxed text-amber-800">
@@ -210,7 +210,7 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
         chain,
         connectors,
         connectTo,
-        switchToBase,
+        switchToSepolia,
         pendingConnectorId,
         isConnected,
         isSwitchingChain,
@@ -224,7 +224,7 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
         isError: balanceError,
     } = useBalance({
         address,
-        chainId: baseSepolia.id,
+        chainId: sepolia.id,
     });
     const [recipient, setRecipient] = useState(flow.params.recipient ?? '');
     const [amountEth, setAmountEth] = useState(flow.params.amountEth ?? '');
@@ -233,20 +233,20 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
     const amountExceedsBalance = validation.ok && balance !== undefined && validation.value > balance.value;
     const showValidationError =
         !validation.ok && (recipient.trim().length > 0 || amountEth.trim().length > 0) ? validation.error : null;
-    const showBalanceError = amountExceedsBalance ? 'Amount exceeds your Base Sepolia balance.' : null;
+    const showBalanceError = amountExceedsBalance ? 'Amount exceeds your Ethereum Sepolia balance.' : null;
 
     const copy = panelCopy(flow);
 
-    let balanceText = 'Connect a wallet to check your Base Sepolia balance.';
+    let balanceText = 'Connect a wallet to check your Ethereum Sepolia balance.';
     if (address) {
         if (balancePending) {
-            balanceText = 'Loading Base Sepolia balance...';
+            balanceText = 'Loading Ethereum Sepolia balance...';
         } else if (balanceError) {
-            balanceText = 'Could not load Base Sepolia balance.';
+            balanceText = 'Could not load Ethereum Sepolia balance.';
         } else if (balance) {
-            balanceText = `Base Sepolia balance: ${Number(formatUnits(balance.value, balance.decimals)).toFixed(4)} ETH`;
+            balanceText = `Ethereum Sepolia balance: ${Number(formatUnits(balance.value, balance.decimals)).toFixed(4)} ETH`;
         } else {
-            balanceText = 'Base Sepolia balance unavailable.';
+            balanceText = 'Ethereum Sepolia balance unavailable.';
         }
     }
 
@@ -330,8 +330,8 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
                 <div className="flex flex-col gap-3">
                     <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed font-medium text-amber-800">
                         {chain?.name
-                            ? `Your wallet is on ${chain.name}. Switch to Base Sepolia to send ETH.`
-                            : 'Switch to Base Sepolia to send ETH.'}
+                            ? `Your wallet is on ${chain.name}. Switch to Ethereum Sepolia to send ETH.`
+                            : 'Switch to Ethereum Sepolia to send ETH.'}
                     </p>
                     {switchError ? (
                         <p className="rounded-xl border border-[#e2c4b4] bg-[#fbf1ea] p-3 text-xs leading-relaxed text-terracotta">
@@ -343,11 +343,11 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
                         className="cursor-pointer justify-center rounded-xl border border-amber-400 bg-amber-100/60 px-3 py-2.5 text-sm font-medium text-amber-900 hover:bg-amber-100 hover:text-amber-900"
                         onClick={() => {
                             clearError();
-                            switchToBase();
+                            switchToSepolia();
                         }}
                         disabled={isSwitchingChain}
                     >
-                        {isSwitchingChain ? 'Switching…' : 'Switch to Base Sepolia'}
+                        {isSwitchingChain ? 'Switching…' : 'Switch to Ethereum Sepolia'}
                     </Button>
                     <div className="flex justify-end">
                         <Button
@@ -379,7 +379,8 @@ function SendEthPanel({ transfer, flow }: SendEthPanelProps) {
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-2 rounded-xl border border-[#ddd3c0] bg-cream/60 p-3 text-xs leading-relaxed text-bark">
                         <span>
-                            Waiting for confirmation on Base Sepolia. You can hide this panel; confirmation continues.
+                            Waiting for confirmation on Ethereum Sepolia. You can hide this panel; confirmation
+                            continues.
                         </span>
                         {flow.replacementDetected ? (
                             <span className="text-amber-800">
